@@ -1,0 +1,55 @@
+name: Deploy Site with All Game Packs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Main Site
+        uses: actions/checkout@v4
+        with:
+          path: site
+
+      - name: Checkout pack2
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR-USERNAME/pack2
+          path: site/pack2
+
+      - name: Checkout pack3
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR-USERNAME/pack3
+          path: site/pack3
+
+      - name: Checkout pack4
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR-USERNAME/pack4
+          path: site/pack4
+
+      - name: Checkout pack5
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR-USERNAME/pack5
+          path: site/pack5
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Site Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4

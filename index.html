@@ -149,8 +149,9 @@
       });
     }
 
-    function openCloaked(fileUrl) {
-      const fullUrl = new URL(fileUrl, window.location.origin).href;
+      function openCloaked(fileUrl) {
+      const base = fileUrl.startsWith('/') ? window.location.origin : window.location.href;
+      const fullUrl = new URL(fileUrl, base).href;
       const win = window.open('about:blank', '_blank');
       win.document.body.style.margin = '0';
       win.document.body.style.height = '100vh';

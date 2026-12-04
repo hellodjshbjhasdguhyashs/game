@@ -19,7 +19,7 @@ jobs:
         with:
           path: site
 
-           - name: Checkout pack2
+       - name: Checkout pack2
         uses: actions/checkout@v4
         with:
           repository: hellodjshbjhasdguhyashs/pack2

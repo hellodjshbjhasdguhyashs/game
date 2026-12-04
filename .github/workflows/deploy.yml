@@ -22,25 +22,25 @@ jobs:
       - name: Checkout pack2
         uses: actions/checkout@v4
         with:
-          repository: YOUR-USERNAME/pack2
+          repository: https://github.com/hellodjshbjhasdguhyashs/pack2
           path: site/pack2
 
       - name: Checkout pack3
         uses: actions/checkout@v4
         with:
-          repository: YOUR-USERNAME/pack3
+          repository: https://github.com/hellodjshbjhasdguhyashs/pack3
           path: site/pack3
 
       - name: Checkout pack4
         uses: actions/checkout@v4
         with:
-          repository: YOUR-USERNAME/pack4
+          repository: https://github.com/hellodjshbjhasdguhyashs/pack4
           path: site/pack4
 
       - name: Checkout pack5
         uses: actions/checkout@v4
         with:
-          repository: YOUR-USERNAME/pack5
+          repository: https://github.com/hellodjshbjhasdguhyashs/pack5
           path: site/pack5
 
       - name: Configure GitHub Pages

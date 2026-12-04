@@ -150,17 +150,19 @@
     }
 
     function openCloaked(fileUrl) {
+      const fullUrl = new URL(fileUrl, window.location.origin).href;
       const win = window.open('about:blank', '_blank');
-win.document.body.style.margin = '0';
-win.document.body.style.height = '100vh';
-win.document.body.style.overflow = 'hidden';
-const iframe = win.document.createElement('iframe');
-iframe.style.border = 'none';
-iframe.style.width = '100%';
-iframe.style.height = '100%';
-iframe.src = fileUrl;
-win.document.body.appendChild(iframe);
-}
+      win.document.body.style.margin = '0';
+      win.document.body.style.height = '100vh';
+      win.document.body.style.overflow = 'hidden';
+      const iframe = win.document.createElement('iframe');
+      iframe.style.border = 'none';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.src = fullUrl;
+      win.document.body.appendChild(iframe);
+    }
+
 function filterApps() {
 const query = document.getElementById('search').value.toLowerCase();
 const filtered = allGames.filter(game => game.name.toLowerCase().includes(query));

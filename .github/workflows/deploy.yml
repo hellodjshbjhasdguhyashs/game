@@ -19,28 +19,28 @@ jobs:
         with:
           path: site
 
-      - name: Checkout pack2
+           - name: Checkout pack2
         uses: actions/checkout@v4
         with:
-          repository: https://github.com/hellodjshbjhasdguhyashs/pack2
+          repository: hellodjshbjhasdguhyashs/pack2
           path: site/pack2
 
       - name: Checkout pack3
         uses: actions/checkout@v4
         with:
-          repository: https://github.com/hellodjshbjhasdguhyashs/pack3
+          repository: hellodjshbjhasdguhyashs/pack3
           path: site/pack3
 
       - name: Checkout pack4
         uses: actions/checkout@v4
         with:
-          repository: https://github.com/hellodjshbjhasdguhyashs/pack4
+          repository: hellodjshbjhasdguhyashs/pack4
           path: site/pack4
 
       - name: Checkout pack5
         uses: actions/checkout@v4
         with:
-          repository: https://github.com/hellodjshbjhasdguhyashs/pack5
+          repository: hellodjshbjhasdguhyashs/pack5
           path: site/pack5
 
       - name: Configure GitHub Pages

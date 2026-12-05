@@ -15,6 +15,9 @@
 
   <input type="text" id="search" placeholder="Search games...">
   <div class="grid" id="app-grid"></div>
+    <button onclick="openWebsite('https://text-charliekilgour.free.je/')">
+    VOIDCHAT
+</button>
 
   <script>
     const repos = {
@@ -127,11 +130,30 @@
         "zombie-rush.html", "zrist.html", "mariovsluigi.html", "one-step-late.html", "slide-merge.html",
         "pair-flip.html", "brick-rebound.html", "mole-rush.html", "rush-hour.html", "star-defender",
         "stack-tower.html", "paddle-duel.html", "helecopter.html", "hoop-shot.html", "mini-golf.html",
-        "vaporwave-escape.html", "bullet-hell.html", "space-invaders.html", "asteroids.html", "the-maze.html",
-        "nullpoint.html", "voidwake.html", "neon-run.html", "the-maze.html"
+        "vaporwave-escape.html", "bullet-hell.html", "space-invaders.html", "asteroids.html", "the-maze.html"
         ]
     };
 
+      function openWebsite(url) {
+    const newTab = window.open('about:blank', '_blank');
+
+    if (!newTab) {
+        alert('Please allow pop-ups for this site.');
+        return;
+    }
+
+    newTab.document.title = 'VOIDCHAT';
+    newTab.document.body.style.cssText =
+        'margin:0;width:100%;height:100vh;overflow:hidden;background:#000;';
+
+    const iframe = newTab.document.createElement('iframe');
+    iframe.src = url;
+    iframe.style.cssText =
+        'width:100%;height:100%;border:0;display:block;';
+
+    newTab.document.body.appendChild(iframe);
+}
+      
     const allGames = [];
     for (const [baseUrl, files] of Object.entries(repos)) {
       files.forEach(file => {

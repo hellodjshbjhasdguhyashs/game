@@ -13,13 +13,13 @@
 </head>
 <body>
 
-  <input type="text" id="search" placeholder="Search 351 games..." oninput="filterApps()">
+  <input type="text" id="search" placeholder="Search games...">
   <div class="grid" id="app-grid"></div>
 
   <script>
     const repos = {
-      // REPO 1: YOUR-USERNAME.github.io (68 files)
-      "": [
+      // REPO 1: game repository
+      "https://hellodjshbjhasdguhyashs.github.io/game/": [
         "1-on-1-soccer.html", "1-on-1-tennis.html", "1.12.html", "1.12_WASM.html",
         "1.5.html", "1.8.html", "1.8_WASM.html", "10-minutes-till-dawn.html",
         "12-mini-battles.html", "1v1.lol.html", "2048-cupcakes.html", "2048.html",
@@ -39,8 +39,8 @@
         "boxel-rebound.html"
       ],
 
-      // REPO 2: pack2 (72 files)
-      "pack2/": [
+      // REPO 2: pack2 repository
+      "https://hellodjshbjhasdguhyashs.github.io/pack2/": [
         "boxing-random.html", "breaking-the-bank.html", "bubble-shooter.html", "burrito-bison-launcha-libre.html", "candy-crush.html", "capybara-clicker.html",
         "car-drawing.html", "car-king-arena.html", "chaos-faction-2.html", "chess.html",
         "choppy-orc.html", "circloO-2.html", "circloO.html", "clash-of-vikings.html",
@@ -59,8 +59,8 @@
         "flood-runner-4.html"
       ],
 
-      // REPO 3: pack3 (67 files)
-      "pack3/": [
+      // REPO 3: pack3 repository
+      "https://hellodjshbjhasdguhyashs.github.io/pack3/": [
         "fnaf-2.html", "fnaf-3.html", "fnaf-4.html","fnaf-sister-location.html", "fnaf.html",
         "football-bros.html", "football-legends.html", "free-rider-3.html", "friday-night-funkin.html",
         "fruit-ninja.html", "funny-battle-2.html", "funny-battle.html", "funny-mad-racing.html",
@@ -76,10 +76,10 @@
         "level-devil.html", "little-alchemy-2.html"
       ],
 
-      // REPO 4: pack4 (71 files)
-      "pack4/": [
+      // REPO 4: pack4 repository
+      "https://hellodjshbjhasdguhyashs.github.io/pack4/": [
         "madalin-stunt-cars-2.html", "madness-project-nexus.html",
-        "melon-playground.html", "merge-round-racers.html", "minesweeper.html", "monster-tracks.html",
+        "melon-playground.html", "merge-round-racers.html", "minesweeper.html", "monkey-mart.html", "monster-tracks.html",
         "motherload.html", "moto-x3m-2.html", "moto-x3m-3.html", "moto-x3m-pool-party.html",
         "moto-x3m-spooky-land.html", "moto-x3m-winter.html", "moto-x3m.html", "murder.html", "noob-miner.html",
         "openTTD.html", "opposite-day.html", "ovo-2.html", "ovo-3-dimensions.html",
@@ -97,14 +97,14 @@
         "rooftop-snipers.html", "run-2.html", "run-3.html"
       ],
 
-      // REPO 5: pack5 (73 files)
-      "pack5/": [
+      // REPO 5: pack5 repository
+      "https://hellodjshbjhasdguhyashs.github.io/pack5/": [
         "run.html", "sand-game.html","sandbox-city.html", "short-life.html",
         "six-cats-under.html", "slope-2-player.html","slope-3.html", "slope.html", "slow-roads.html", "sm-63.html",
         "sm-64.html", "snail-bob-2.html", "snail-bob-3.html", "snail-bob-4.html",
         "snail-bob-5.html", "snail-bob-6.html", "snail-bob-7.html", "snail-bob-8.html",
         "snail-bob.html", "snow-rider.html", "snow-road.html", "snowball-io.html", "soccer-bros.html",
-        "soccor-random.html", "space-is-key-2.html", "space-is-key.html", "space-waves.html",
+        "soccer-random.html", "space-is-key-2.html", "space-is-key.html", "space-waves.html",
         "spacebar-clicker.html", "speed-stars.html", "sprunki.html", "stack.html",
         "stacktris.html", "state-io.html", "stealing-the-diamond.html", "stick-archers-battle.html",
         "stick-fighter.html", "stick-merge.html", "stickman-hook.html", "subway-surfers-beijing.html",
@@ -113,11 +113,11 @@
         "tanuki-sunset.html", "tap-road.html", "temple-of-boom.html", "temple-run-2.html", "territorial-io.html",
         "tetrominoes.html", "the-impossible-quiz-2.html", "the-impossible-quiz.html", "there-is-no-g.html",
         "they-are-coming.html", "this-is-the-only-level-too.html", "this-is-the-only-level.html"
-      ]
+      ],
 
-      //  REPO 6 pack6 (idk files)
-      "pack6/": [
-        "time-shooter-2.html","time-shooter.html", "tiny-fishing.html", "tomb-of-the-mask.html", "trap-the-cat.html",
+      // REPO 6: pack6 repository
+      "https://hellodjshbjhasdguhyashs.github.io/pack6/": [
+        "time-shooter-2.html","time-shooter-3.html", "tiny-fishing.html", "tomb-of-the-mask.html", "trap-the-cat.html",
         "trivia-crack.html", "tube-jumpers.html", "tunnel-rush.html", "unicycle-hero.html", "vex-4.html", "vex-5.html",
         "vex-6.html", "vex-7.html", "vex-8.html", "vex-x3m-2.html", "vex-x3m.html", "volley-random.html", "war-the-knights.html",
         "we-become-what-we-behold.html", "wheelie-bike.html", "wheely-2.html", "wheely-3.html",
@@ -129,51 +129,47 @@
     };
 
     const allGames = [];
-    for (const [folderPath, files] of Object.entries(repos)) {
+    for (const [baseUrl, files] of Object.entries(repos)) {
       files.forEach(file => {
         const cleanName = file.replace(/\.html$/i, '').replace(/[-_]/g, ' ');
         allGames.push({
           name: cleanName,
-          url: folderPath + encodeURIComponent(file)
+          url: baseUrl + encodeURIComponent(file)
         });
       });
     }
 
     allGames.sort((a, b) => a.name.localeCompare(b.name));
-
     const grid = document.getElementById('app-grid');
+    const search = document.getElementById('search');
 
     function renderButtons(list) {
       grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.textContent = 'No games found.';
+        return;
+      }
       list.forEach(game => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.textContent = game.name;
-        btn.onclick = () => openCloaked(game.url);
+        btn.addEventListener('click', () => {
+          const opened = window.open(game.url, '_blank');
+          if (!opened) {
+            alert('Your browser blocked the game popup. Allow popups for this site, then click the game again.');
+          }
+        });
         grid.appendChild(btn);
       });
     }
 
-      function openCloaked(fileUrl) {
-      const base = fileUrl.startsWith('/') ? window.location.origin : window.location.href;
-      const fullUrl = new URL(fileUrl, base).href;
-      const win = window.open('about:blank', '_blank');
-      win.document.body.style.margin = '0';
-      win.document.body.style.height = '100vh';
-      win.document.body.style.overflow = 'hidden';
-      const iframe = win.document.createElement('iframe');
-      iframe.style.border = 'none';
-      iframe.style.width = '100%';
-      iframe.style.height = '100%';
-      iframe.src = fullUrl;
-      win.document.body.appendChild(iframe);
+    function filterApps() {
+      const query = search.value.trim().toLowerCase();
+      renderButtons(allGames.filter(game => game.name.toLowerCase().includes(query)));
     }
 
-function filterApps() {
-const query = document.getElementById('search').value.toLowerCase();
-const filtered = allGames.filter(game => game.name.toLowerCase().includes(query));
-renderButtons(filtered);
-}
-renderButtons(allGames);
+    search.addEventListener('input', filterApps);
+    renderButtons(allGames);
   </script>
 
 </body>

@@ -1,4 +1,5 @@
-name: Deploy Site with All Game Packs
+
+name: Deploy Site
 
 on:
   push:
@@ -13,35 +14,12 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Main Site
         uses: actions/checkout@v4
         with:
           path: site
-
-      - name: Checkout pack2
-        uses: actions/checkout@v4
-        with:
-          repository: hellodjshbjhasdguhyashs/pack2
-          path: site/pack2
-
-      - name: Checkout pack3
-        uses: actions/checkout@v4
-        with:
-          repository: hellodjshbjhasdguhyashs/pack3
-          path: site/pack3
-
-      - name: Checkout pack4
-        uses: actions/checkout@v4
-        with:
-          repository: hellodjshbjhasdguhyashs/pack4
-          path: site/pack4
-
-      - name: Checkout pack5
-        uses: actions/checkout@v4
-        with:
-          repository: hellodjshbjhasdguhyashs/pack5
-          path: site/pack5
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

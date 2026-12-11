@@ -150,6 +150,7 @@
     };
 
       
+
 function openWebsite(url) {
     const newTab = window.open('about:blank', '_blank');
 
@@ -160,18 +161,6 @@ function openWebsite(url) {
     }
 }
 
-
-    newTab.document.title = 'VOIDCHAT';
-    newTab.document.body.style.cssText =
-        'margin:0;width:100%;height:100vh;overflow:hidden;background:#000;';
-
-    const iframe = newTab.document.createElement('iframe');
-    iframe.src = url;
-    iframe.style.cssText =
-        'width:100%;height:100%;border:0;display:block;';
-
-    newTab.document.body.appendChild(iframe);
-}
       
     const allGames = [];
     for (const [baseUrl, files] of Object.entries(repos)) {

@@ -194,12 +194,35 @@ btn.addEventListener('click', () => {
     const gameWindow = window.open('about:blank', '_blank');
 
     if (gameWindow && !gameWindow.closed) {
-        gameWindow.location.replace(game.url);
+        gameWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Game</title>
+                <style>
+                    html, body {
+                        margin: 0;
+                        width: 100%;
+                        height: 100%;
+                        overflow: hidden;
+                    }
+                    iframe {
+                        width: 100%;
+                        height: 100%;
+                        border: none;
+                    }
+                </style>
+            </head>
+            <body>
+                <iframe src="${game.url}" allowfullscreen></iframe>
+            </body>
+            </html>
+        `);
+        gameWindow.document.close();
     } else {
         window.location.href = game.url;
     }
 });
-
 
         grid.appendChild(btn);
       });

@@ -149,13 +149,17 @@
 
     };
 
-      function openWebsite(url) {
+      
+function openWebsite(url) {
     const newTab = window.open('about:blank', '_blank');
 
-    if (!newTab) {
-        alert('Please allow pop-ups for this site.');
-        return;
+    if (newTab && !newTab.closed) {
+        newTab.location.href = url;
+    } else {
+        window.location.href = url;
     }
+}
+
 
     newTab.document.title = 'VOIDCHAT';
     newTab.document.body.style.cssText =
@@ -194,9 +198,17 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = game.name;
-        btn.addEventListener('click', () => {
-          // Open a blank tab first so the address bar remains about:blank.
-          // The actual GitHub Pages game is displayed inside a full-screen iframe.
+        
+btn.addEventListener('click', () => {
+    const gameWindow = window.open('about:blank', '_blank');
+
+    if (gameWindow && !gameWindow.closed) {
+        gameWindow.location.href = game.url;
+    } else {
+        window.location.href = game.url;
+    }
+});
+
           const gameWindow = window.open('about:blank', '_blank');
           if (!gameWindow) {
             alert('Your browser blocked the game popup. Allow popups for this site, then click the game again.');

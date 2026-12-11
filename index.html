@@ -193,11 +193,9 @@ function openWebsite(url) {
 btn.addEventListener('click', () => {
     const gameWindow = window.open('about:blank', '_blank');
 
-    if (gameWindow) {
-        gameWindow.document.write('<h1>ABOUT:BLANK WORKS!</h1>');
-        gameWindow.document.close();
+    if (gameWindow && !gameWindow.closed) {
+        gameWindow.location.replace(game.url);
     } else {
-        alert('Popup blocked!');
         window.location.href = game.url;
     }
 });

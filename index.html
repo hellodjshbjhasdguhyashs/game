@@ -191,15 +191,13 @@ function openWebsite(url) {
 
 
 btn.addEventListener('click', () => {
-    // Try to open a blank tab
     const gameWindow = window.open('about:blank', '_blank');
 
-    // If the blank tab opened successfully, load the game in it
-    if (gameWindow && !gameWindow.closed) {
-        gameWindow.location.href = game.url;
-    } 
-    // If the browser blocked the popup, load the normal page here
-    else {
+    if (gameWindow) {
+        gameWindow.document.write('<h1>ABOUT:BLANK WORKS!</h1>');
+        gameWindow.document.close();
+    } else {
+        alert('Popup blocked!');
         window.location.href = game.url;
     }
 });

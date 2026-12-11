@@ -189,15 +189,21 @@ function openWebsite(url) {
         btn.textContent = game.name;
         
 
+
 btn.addEventListener('click', () => {
+    // Try to open a blank tab
     const gameWindow = window.open('about:blank', '_blank');
 
+    // If the blank tab opened successfully, load the game in it
     if (gameWindow && !gameWindow.closed) {
         gameWindow.location.href = game.url;
-    } else {
+    } 
+    // If the browser blocked the popup, load the normal page here
+    else {
         window.location.href = game.url;
     }
 });
+
 
         grid.appendChild(btn);
       });

@@ -9,11 +9,56 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
     button { padding: 14px; background: #242424; color: white; border: 1px solid #3a3a3a; border-radius: 6px; cursor: pointer; font-size: 14px; text-transform: capitalize; }
     button:hover { background: #383838; }
+
+    .game-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+    .game-filters .filter-button {
+      padding: 10px 14px;
+      text-transform: none;
+      background: #1e1e1e;
+    }
+    .game-filters .filter-button.active {
+      background: #2878ff;
+      border-color: #2878ff;
+    }
+    .game-card {
+      display: flex;
+      min-width: 0;
+      gap: 6px;
+    }
+    .game-card .play-button {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .game-card .favorite-button {
+      flex: 0 0 46px;
+      padding: 10px;
+      font-size: 21px;
+      color: #ffd34e;
+      text-transform: none;
+    }
+    #favorite-count {
+      display: inline-block;
+      margin-left: 4px;
+      opacity: .8;
+    }
   </style>
 </head>
 <body>
 
   <input type="text" id="search" placeholder="Search games...">
+
+  <nav class="game-filters" aria-label="Game lists">
+    <button type="button" class="filter-button active" id="show-all">All games</button>
+    <button type="button" class="filter-button" id="show-favorites">★ Favourites <span id="favorite-count">0</span></button>
+    <button type="button" class="filter-button" id="show-recent">Recently played</button>
+  </nav>
+
   <div class="grid" id="app-grid"></div>
 
   <script>
@@ -177,98 +222,212 @@ function openWebsite(url) {
     const grid = document.getElementById('app-grid');
     const search = document.getElementById('search');
 
-    function renderButtons(list) {
-      grid.innerHTML = '';
-      if (list.length === 0) {
-        grid.textContent = 'No games found.';
-        return;
+    // Favourites and recently played are saved in this browser.
+    const FAVORITES_KEY = 'homeClassroomFavorites';
+    const RECENT_KEY = 'homeClassroomRecentlyPlayed';
+
+    function loadSavedList(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        return [];
       }
-      list.forEach(game => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = game.name;
-        
-
-
-btn.addEventListener('click', () => {
-    const gameWindow = window.open('about:blank', '_blank');
-
-    if (!gameWindow) {
-        window.location.href = game.url;
-        return;
     }
 
-    let finished = false;
+    let favorites = new Set(loadSavedList(FAVORITES_KEY));
+    let recentlyPlayed = loadSavedList(RECENT_KEY).slice(0, 10);
+    let currentView = 'all';
 
-    const checkTab = setInterval(() => {
-        if (gameWindow.closed && !finished) {
+    const allButton = document.getElementById('show-all');
+    const favoritesButton = document.getElementById('show-favorites');
+    const recentButton = document.getElementById('show-recent');
+    const favoriteCount = document.getElementById('favorite-count');
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+      } catch (error) {
+        console.warn('Could not save favourites in this browser.', error);
+      }
+    }
+
+    function saveRecentlyPlayed() {
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(recentlyPlayed));
+      } catch (error) {
+        console.warn('Could not save recently played games in this browser.', error);
+      }
+    }
+
+    function updateFilterButtons() {
+      allButton.classList.toggle('active', currentView === 'all');
+      favoritesButton.classList.toggle('active', currentView === 'favorites');
+      recentButton.classList.toggle('active', currentView === 'recent');
+      favoriteCount.textContent = favorites.size;
+    }
+
+    function getVisibleGames() {
+      if (currentView === 'favorites') {
+        return allGames.filter(game => favorites.has(game.url));
+      }
+
+      if (currentView === 'recent') {
+        return recentlyPlayed
+          .map(url => allGames.find(game => game.url === url))
+          .filter(Boolean);
+      }
+
+      return allGames;
+    }
+
+    function renderButtons(list) {
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.textContent = currentView === 'favorites'
+          ? 'No favourites yet. Press the ☆ beside a game to add it here.'
+          : currentView === 'recent'
+            ? 'You have not played any games yet.'
+            : 'No games found.';
+        updateFilterButtons();
+        return;
+      }
+
+      list.forEach(game => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'play-button';
+        btn.textContent = game.name;
+
+        const favoriteBtn = document.createElement('button');
+        favoriteBtn.type = 'button';
+        favoriteBtn.className = 'favorite-button';
+        favoriteBtn.textContent = favorites.has(game.url) ? '★' : '☆';
+        favoriteBtn.title = favorites.has(game.url)
+          ? 'Remove from favourites'
+          : 'Add to favourites';
+        favoriteBtn.setAttribute('aria-label', favoriteBtn.title);
+
+        favoriteBtn.addEventListener('click', () => {
+          if (favorites.has(game.url)) {
+            favorites.delete(game.url);
+          } else {
+            favorites.add(game.url);
+          }
+
+          saveFavorites();
+          filterApps();
+        });
+
+        btn.addEventListener('click', () => {
+          recentlyPlayed = [
+            game.url,
+            ...recentlyPlayed.filter(url => url !== game.url)
+          ].slice(0, 10);
+          saveRecentlyPlayed();
+
+          const gameWindow = window.open('about:blank', '_blank');
+
+          if (!gameWindow) {
+            window.location.href = game.url;
+            return;
+          }
+
+          let finished = false;
+
+          const checkTab = setInterval(() => {
+            if (gameWindow.closed && !finished) {
+              finished = true;
+              clearInterval(checkTab);
+              window.open(game.url, '_blank');
+            }
+          }, 100);
+
+          setTimeout(() => {
+            if (finished) return;
+
             finished = true;
             clearInterval(checkTab);
 
-            window.open(game.url, '_blank');
-        }
-    }, 100);
+            if (!gameWindow.closed) {
+              // Nitro Car works best when opened directly.
+              if (game.url.includes('nitro-car.html')) {
+                gameWindow.location.href = game.url;
+                return;
+              }
 
-    setTimeout(() => {
-        if (finished) return;
-
-        finished = true;
-        clearInterval(checkTab);
-
-       if (!gameWindow.closed) {
-
-    // Nitro Car works best when opened directly
-    if (game.url.includes('nitro-car.html')) {
-        gameWindow.location.href = game.url;
-        return;
-    }
-
-    // All other games use the about:blank iframe
-    gameWindow.document.write(`
+              // Other games load inside the about:blank tab.
+              gameWindow.document.write(`
                 <!DOCTYPE html>
                 <html>
                 <head>
-                    <title>Home-Classroom</title>
-                    <style>
-                        html, body {
-                            margin: 0;
-                            width: 100%;
-                            height: 100%;
-                            overflow: hidden;
-                        }
-                        iframe {
-                            width: 100%;
-                            height: 100%;
-                            border: none;
-                        }
-                    </style>
+                  <title>Home-Classroom</title>
+                  <style>
+                    html, body {
+                      margin: 0;
+                      width: 100%;
+                      height: 100%;
+                      overflow: hidden;
+                    }
+                    iframe {
+                      width: 100%;
+                      height: 100%;
+                      border: none;
+                    }
+                  </style>
                 </head>
                 <body>
-                    <iframe
-    src="${game.url}"
-    allow="autoplay; fullscreen; gamepad; clipboard-write"
-    allowfullscreen
-></iframe>
+                  <iframe
+                    src="${game.url}"
+                    allow="autoplay; fullscreen; gamepad; clipboard-write"
+                    allowfullscreen
+                  ></iframe>
                 </body>
                 </html>
-            `);
+              `);
 
-            gameWindow.document.close();
-        }
-    }, 2000);
-});
+              gameWindow.document.close();
+            }
+          }, 2000);
+        });
 
-        grid.appendChild(btn);
+        card.appendChild(btn);
+        card.appendChild(favoriteBtn);
+        grid.appendChild(card);
       });
+
+      updateFilterButtons();
     }
 
     function filterApps() {
       const query = search.value.trim().toLowerCase();
-      renderButtons(allGames.filter(game => game.name.toLowerCase().includes(query)));
+      const visibleGames = getVisibleGames().filter(game =>
+        game.name.toLowerCase().includes(query)
+      );
+      renderButtons(visibleGames);
     }
 
+    allButton.addEventListener('click', () => {
+      currentView = 'all';
+      filterApps();
+    });
+
+    favoritesButton.addEventListener('click', () => {
+      currentView = 'favorites';
+      filterApps();
+    });
+
+    recentButton.addEventListener('click', () => {
+      currentView = 'recent';
+      filterApps();
+    });
+
     search.addEventListener('input', filterApps);
-    renderButtons(allGames);
+    filterApps();
   </script>
 
 </body>

@@ -193,35 +193,57 @@ function openWebsite(url) {
 btn.addEventListener('click', () => {
     const gameWindow = window.open('about:blank', '_blank');
 
-    if (gameWindow && !gameWindow.closed) {
-        gameWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Google Classroom</title>
-                <style>
-                    html, body {
-                        margin: 0;
-                        width: 100%;
-                        height: 100%;
-                        overflow: hidden;
-                    }
-                    iframe {
-                        width: 100%;
-                        height: 100%;
-                        border: none;
-                    }
-                </style>
-            </head>
-            <body>
-                <iframe src="${game.url}" allowfullscreen></iframe>
-            </body>
-            </html>
-        `);
-        gameWindow.document.close();
-    } else {
+    if (!gameWindow) {
         window.location.href = game.url;
+        return;
     }
+
+    let finished = false;
+
+    const checkTab = setInterval(() => {
+        if (gameWindow.closed && !finished) {
+            finished = true;
+            clearInterval(checkTab);
+
+            window.open(game.url, '_blank');
+        }
+    }, 100);
+
+    setTimeout(() => {
+        if (finished) return;
+
+        finished = true;
+        clearInterval(checkTab);
+
+        if (!gameWindow.closed) {
+            gameWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Game</title>
+                    <style>
+                        html, body {
+                            margin: 0;
+                            width: 100%;
+                            height: 100%;
+                            overflow: hidden;
+                        }
+                        iframe {
+                            width: 100%;
+                            height: 100%;
+                            border: none;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <iframe src="${game.url}" allowfullscreen></iframe>
+                </body>
+                </html>
+            `);
+
+            gameWindow.document.close();
+        }
+    }, 5000);
 });
 
         grid.appendChild(btn);

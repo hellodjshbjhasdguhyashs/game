@@ -215,8 +215,16 @@ btn.addEventListener('click', () => {
         finished = true;
         clearInterval(checkTab);
 
-        if (!gameWindow.closed) {
-            gameWindow.document.write(`
+       if (!gameWindow.closed) {
+
+    // Nitro Car works best when opened directly
+    if (game.url.includes('nitro-car.html')) {
+        gameWindow.location.href = game.url;
+        return;
+    }
+
+    // All other games use the about:blank iframe
+    gameWindow.document.write(`
                 <!DOCTYPE html>
                 <html>
                 <head>

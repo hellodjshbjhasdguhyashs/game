@@ -236,7 +236,11 @@ btn.addEventListener('click', () => {
                     </style>
                 </head>
                 <body>
-                    <iframe src="${game.url}" allowfullscreen></iframe>
+                    <iframe
+    src="${game.url}"
+    allow="autoplay; fullscreen; gamepad; clipboard-write"
+    allowfullscreen
+></iframe>
                 </body>
                 </html>
             `);

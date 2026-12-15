@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home-Classroom</title>
   <style>
-    :root { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; --thumb-bg:linear-gradient(135deg, #21354d, #3a4d63); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.85); }
+    :root { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; --thumb-bg:linear-gradient(135deg, #21354d, #3a4d63); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.85); --profile-color:#2878ff; }
     body { font-family:sans-serif; padding:20px; background:var(--page-bg); color:var(--text); transition:background .2s,color .2s; }
-    #search { width:100%; max-width:400px; padding:12px; margin-bottom:20px; font-size:16px; border-radius:6px; border:1px solid var(--border); background:var(--panel-bg); color:var(--text); }
+    #search, .text-input { width:100%; max-width:400px; padding:12px; margin-bottom:20px; font-size:16px; border-radius:6px; border:1px solid var(--border); background:var(--panel-bg); color:var(--text); box-sizing:border-box; }
+    .text-input { margin-bottom:0; font-size:14px; padding:10px 12px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
     .grid.list-view { display: flex; flex-direction: column; gap: 8px; }
     button, select { padding:14px; background:var(--button-bg); color:var(--text); border:1px solid var(--border); border-radius:6px; cursor:pointer; font-size:14px; }
@@ -14,13 +16,89 @@
     select { padding:10px 12px; }
     .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
     .toolbar label { color:var(--muted); font-size:14px; }
-    #random-game { background:var(--accent); border-color:var(--accent); font-weight:700; }
+    #random-game, .primary-btn { background:var(--accent); border-color:var(--accent); font-weight:700; color:#fff; }
+    #random-game:hover, .primary-btn:hover { filter:brightness(1.08); background:var(--accent); }
     #view-toggle { padding:10px 12px; }
     body[data-theme="dark"] { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; --thumb-bg:linear-gradient(135deg, #21354d, #3a4d63); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.85); }
     body[data-theme="light"] { --page-bg:#f4f5f7; --panel-bg:#fff; --button-bg:#fff; --button-hover:#e7eaf0; --text:#17191f; --muted:#555d6b; --border:#cbd0da; --accent:#2864d7; --thumb-bg:linear-gradient(135deg, #bfe0ff, #8ec5ff); --thumb-text:#0b2239; --thumb-shadow:none; }
     body[data-theme="neon-blue"] { --page-bg:#050b1a; --panel-bg:#0b1730; --button-bg:#102447; --button-hover:#183867; --text:#e8f6ff; --muted:#9ac9ed; --border:#1766a8; --accent:#00aaff; --thumb-bg:linear-gradient(135deg, #009dff, #00e5ff); --thumb-text:#031326; --thumb-shadow:none; }
     body[data-theme="purple"] { --page-bg:#160d20; --panel-bg:#241333; --button-bg:#321b45; --button-hover:#48265f; --text:#fff0ff; --muted:#d0b4df; --border:#70458b; --accent:#a64dff; --thumb-bg:linear-gradient(135deg, #6b21a8, #9333ea); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.8); }
     body[data-theme="red"] { --page-bg:#1b0909; --panel-bg:#2b1111; --button-bg:#3a1717; --button-hover:#542020; --text:#fff0f0; --muted:#e0b5b5; --border:#7c3333; --accent:#e33b3b; --thumb-bg:linear-gradient(135deg, #b91c1c, #e53935); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.8); }
+
+    /* Top Launcher Bar & Main Navigation */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 0 0 18px;
+    }
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--button-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--profile-color);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .player-badge:hover {
+      background: var(--button-hover);
+    }
+    .player-badge-avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      background: var(--profile-color);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .player-badge-info {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      min-width: 0;
+    }
+    .player-badge-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .player-badge-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .main-nav .nav-tab {
+      padding: 10px 14px;
+      background: var(--button-bg);
+      font-weight: 600;
+    }
+    .main-nav .nav-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .page-section.hidden {
+      display: none;
+    }
 
     .game-filters {
       display: flex;
@@ -36,23 +114,7 @@
     .game-filters .filter-button.active {
       background: var(--accent);
       border-color: var(--accent);
-    }
-    .game-card {
-      display: flex;
-      min-width: 0;
-      gap: 6px;
-    }
-    .game-card .play-button {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .game-card .favorite-button {
-      flex: 0 0 46px;
-      padding: 10px;
-      font-size: 21px;
-      color: #e6ad20;
-      text-transform: none;
+      color: #fff;
     }
     #favorite-count {
       display: inline-block;
@@ -87,6 +149,7 @@
     .game-card {
       display: flex;
       flex-direction: column;
+      min-width: 0;
       background: var(--panel-bg);
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -115,9 +178,11 @@
       text-shadow: var(--thumb-shadow);
       overflow-wrap: anywhere;
     }
-    .game-card-actions { display: flex; gap: 6px; padding: 7px; }
-    .game-card .play-button { flex: 1; min-width: 0; padding: 11px 8px; }
-    .game-card .favorite-button { flex: 0 0 44px; padding: 8px; }
+    .game-card-actions { display: flex; gap: 5px; padding: 7px; }
+    .game-card .play-button { flex: 1; min-width: 0; padding: 11px 6px; overflow-wrap: anywhere; }
+    .game-card .favorite-button { flex: 0 0 40px; padding: 8px 4px; font-size: 20px; color: #e6ad20; text-transform: none; }
+    .game-card .collection-btn { flex: 0 0 38px; padding: 8px 4px; font-size: 15px; }
+    .game-card .remove-collection-btn { flex: 0 0 36px; padding: 8px 4px; font-size: 14px; color: #ff6b6b; }
 
     /* List View */
     .game-list-info { display: none; }
@@ -165,13 +230,446 @@
       padding: 8px 14px;
       white-space: nowrap;
     }
-    .grid.list-view .game-card .favorite-button {
-      flex: 0 0 40px;
+    .grid.list-view .game-card .favorite-button,
+    .grid.list-view .game-card .collection-btn,
+    .grid.list-view .game-card .remove-collection-btn {
+      flex: 0 0 38px;
       padding: 6px;
-      font-size: 19px;
+      font-size: 17px;
     }
 
-    @media (max-width: 520px) {
+    /* Statistics Dashboard */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 21px;
+    }
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 4px 0 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 0 0 22px;
+    }
+    .stat-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .stat-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .stat-card-icon {
+      font-size: 18px;
+    }
+    .stat-card-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .stat-card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .recent-stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .recent-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--button-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .recent-stat-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .recent-stat-title {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .recent-stat-meta {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .recent-stat-row button {
+      padding: 7px 12px;
+      white-space: nowrap;
+    }
+
+    /* Player Profile Section */
+    .profile-banner {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--profile-color);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 20px;
+    }
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+    .profile-avatar-large {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--profile-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+    .profile-identity h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      overflow-wrap: anywhere;
+    }
+    .profile-identity p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .profile-editor {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin: 0 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .profile-editor.hidden {
+      display: none;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .emoji-picker-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .emoji-option {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--button-bg);
+    }
+    .emoji-option.selected {
+      border: 2px solid var(--accent);
+      background: var(--button-hover);
+      transform: scale(1.06);
+    }
+    .color-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid var(--border);
+    }
+    .color-swatch.selected {
+      border: 3px solid var(--text);
+      transform: scale(1.1);
+    }
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .editor-actions button {
+      padding: 10px 16px;
+    }
+
+    /* Custom Collections Section */
+    .collection-creator {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 0 0 20px;
+    }
+    .collection-create-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .collection-create-row .text-input {
+      flex: 1;
+      min-width: 200px;
+      max-width: 420px;
+    }
+    .collection-create-row button {
+      padding: 10px 16px;
+    }
+    .suggestion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .suggestion-chips span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--button-bg);
+    }
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .collection-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .collection-card:hover {
+      border-color: var(--accent);
+    }
+    .collection-card-top {
+      cursor: pointer;
+    }
+    .collection-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      overflow-wrap: anywhere;
+    }
+    .collection-card-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .collection-preview-emojis {
+      font-size: 20px;
+      min-height: 26px;
+      letter-spacing: 3px;
+    }
+    .collection-card-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .collection-card-buttons button {
+      padding: 8px 11px;
+      font-size: 13px;
+      flex: 1;
+    }
+    .collection-detail-header {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      margin: 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .collection-detail-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .collection-detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .collection-detail-actions button {
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .collection-add-search {
+      position: relative;
+      max-width: 460px;
+    }
+    .collection-search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .collection-search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--button-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .collection-search-item button {
+      padding: 6px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Add-to-Collection Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.hidden {
+      display: none;
+    }
+    .modal-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      overflow-wrap: anywhere;
+    }
+    .modal-close {
+      padding: 6px 11px;
+      font-size: 15px;
+    }
+    .modal-collection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-collection-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--button-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .modal-collection-item:hover {
+      background: var(--button-hover);
+    }
+    .modal-collection-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      font-weight: 600;
+    }
+    .modal-collection-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .modal-new-collection {
+      display: flex;
+      gap: 8px;
+    }
+    .modal-new-collection .text-input {
+      flex: 1;
+    }
+    .modal-new-collection button {
+      padding: 10px 14px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 12px; }
       .grid.list-view .game-list-info {
         flex-wrap: wrap;
         gap: 4px 8px;
@@ -179,66 +677,219 @@
       .grid.list-view .game-card .play-button {
         padding: 8px 10px;
       }
+      .main-nav .nav-tab {
+        padding: 9px 11px;
+        font-size: 13px;
+      }
     }
-
   </style>
 </head>
 <body>
 
-  <section class="dashboard" aria-label="Featured games">
-    <div class="feature-panel">
-      <h2>▶ Continue playing</h2>
-      <div id="continue-playing" class="feature-game">
-        <span>No games played yet.</span>
+  <header class="top-bar">
+    <button type="button" class="player-badge" id="header-profile-btn" title="Open Player Profile">
+      <span class="player-badge-avatar" id="header-avatar">🎮</span>
+      <span class="player-badge-info">
+        <span class="player-badge-name" id="header-username">Player 1</span>
+        <span class="player-badge-meta" id="header-meta">0 games played</span>
+      </span>
+    </button>
+
+    <nav class="main-nav" aria-label="Main sections">
+      <button type="button" class="nav-tab active" data-section="games">🎮 Games</button>
+      <button type="button" class="nav-tab" data-section="collections">📁 Collections</button>
+      <button type="button" class="nav-tab" data-section="statistics">📊 Statistics</button>
+      <button type="button" class="nav-tab" data-section="profile">👤 Profile</button>
+    </nav>
+  </header>
+
+  <!-- MAIN GAMES SECTION -->
+  <main id="section-games" class="page-section">
+    <section class="dashboard" aria-label="Featured games">
+      <div class="feature-panel">
+        <h2>▶ Continue playing</h2>
+        <div id="continue-playing" class="feature-game">
+          <span>No games played yet.</span>
+        </div>
+      </div>
+      <div class="feature-panel">
+        <h2>☀ Game of the day</h2>
+        <div id="game-of-the-day" class="feature-game"></div>
+      </div>
+    </section>
+
+    <input type="text" id="search" placeholder="Search games...">
+
+    <nav class="game-filters" aria-label="Game lists">
+      <button type="button" class="filter-button active" id="show-all">All games</button>
+      <button type="button" class="filter-button" id="show-favorites">★ Favourites <span id="favorite-count">0</span></button>
+      <button type="button" class="filter-button" id="show-recent">Recently played</button>
+    </nav>
+
+    <nav class="game-filters" aria-label="Game categories" id="category-filters">
+      <button type="button" class="filter-button active" data-category="all">All categories</button>
+      <button type="button" class="filter-button" data-category="Racing">Racing</button>
+      <button type="button" class="filter-button" data-category="Horror">Horror</button>
+      <button type="button" class="filter-button" data-category="Arcade">Arcade</button>
+      <button type="button" class="filter-button" data-category="Puzzle">Puzzle</button>
+      <button type="button" class="filter-button" data-category="Multiplayer">Multiplayer</button>
+      <button type="button" class="filter-button" data-category="Platformer">Platformer</button>
+    </nav>
+
+    <div class="toolbar">
+      <button type="button" id="random-game">🎲 Random game</button>
+      <label for="sort-select">Sort:</label>
+      <select id="sort-select">
+        <option value="az">A–Z</option>
+        <option value="za">Z–A</option>
+        <option value="most-played">Most Played</option>
+        <option value="least-played">Least Played</option>
+        <option value="recently-added">Recently Added</option>
+        <option value="random">Random Order</option>
+      </select>
+      <button type="button" id="view-toggle">⊞ Grid View</button>
+      <label for="theme-select">Theme:</label>
+      <select id="theme-select">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="neon-blue">Neon Blue</option>
+        <option value="purple">Purple</option>
+        <option value="red">Red</option>
+      </select>
+    </div>
+
+    <div class="grid" id="app-grid"></div>
+  </main>
+
+  <!-- GAMING STATISTICS SECTION -->
+  <section id="section-statistics" class="page-section hidden" aria-label="Gaming Statistics">
+    <div class="section-header">
+      <div>
+        <h2>📊 Gaming Statistics</h2>
+        <p class="section-subtitle">Automatically tracked whenever you launch a game.</p>
       </div>
     </div>
+
+    <div class="stats-grid" id="stats-cards-grid"></div>
+
     <div class="feature-panel">
-      <h2>☀ Game of the day</h2>
-      <div id="game-of-the-day" class="feature-game"></div>
+      <h2>🕒 Recently Played Games</h2>
+      <div class="recent-stats-list" id="stats-recent-list"></div>
     </div>
   </section>
 
-  <input type="text" id="search" placeholder="Search games...">
+  <!-- PLAYER PROFILE SECTION -->
+  <section id="section-profile" class="page-section hidden" aria-label="Player Profile">
+    <div class="profile-banner" id="profile-banner">
+      <div class="profile-identity">
+        <div class="profile-avatar-large" id="profile-avatar-display">🎮</div>
+        <div>
+          <h2 id="profile-username-display">Player 1</h2>
+          <p id="profile-tagline">Ready to play • Customise your avatar &amp; theme</p>
+        </div>
+      </div>
+      <button type="button" id="toggle-edit-profile" class="primary-btn">✏️ Edit Profile</button>
+    </div>
 
-  <nav class="game-filters" aria-label="Game lists">
-    <button type="button" class="filter-button active" id="show-all">All games</button>
-    <button type="button" class="filter-button" id="show-favorites">★ Favourites <span id="favorite-count">0</span></button>
-    <button type="button" class="filter-button" id="show-recent">Recently played</button>
-  </nav>
+    <div class="profile-editor hidden" id="profile-editor">
+      <div class="form-group">
+        <label for="profile-username-input">Username</label>
+        <input type="text" id="profile-username-input" class="text-input" maxlength="24" placeholder="Enter your username...">
+      </div>
 
-  <nav class="game-filters" aria-label="Game categories" id="category-filters">
-    <button type="button" class="filter-button active" data-category="all">All categories</button>
-    <button type="button" class="filter-button" data-category="Racing">Racing</button>
-    <button type="button" class="filter-button" data-category="Horror">Horror</button>
-    <button type="button" class="filter-button" data-category="Arcade">Arcade</button>
-    <button type="button" class="filter-button" data-category="Puzzle">Puzzle</button>
-    <button type="button" class="filter-button" data-category="Multiplayer">Multiplayer</button>
-    <button type="button" class="filter-button" data-category="Platformer">Platformer</button>
-  </nav>
+      <div class="form-group">
+        <label>Choose an Avatar</label>
+        <div class="emoji-picker-grid" id="avatar-picker"></div>
+      </div>
 
-  <div class="toolbar">
-    <button type="button" id="random-game">🎲 Random game</button>
-    <label for="sort-select">Sort:</label>
-    <select id="sort-select">
-      <option value="az">A–Z</option>
-      <option value="za">Z–A</option>
-      <option value="most-played">Most Played</option>
-      <option value="least-played">Least Played</option>
-      <option value="recently-added">Recently Added</option>
-      <option value="random">Random Order</option>
-    </select>
-    <button type="button" id="view-toggle">⊞ Grid View</button>
-    <label for="theme-select">Theme:</label>
-    <select id="theme-select">
-      <option value="dark">Dark</option>
-      <option value="light">Light</option>
-      <option value="neon-blue">Neon Blue</option>
-      <option value="purple">Purple</option>
-      <option value="red">Red</option>
-    </select>
+      <div class="form-group">
+        <label>Profile Colour</label>
+        <div class="color-picker-row" id="profile-color-picker"></div>
+      </div>
+
+      <div class="editor-actions">
+        <button type="button" id="save-profile-btn" class="primary-btn">💾 Save Profile</button>
+        <button type="button" id="cancel-profile-btn">Cancel</button>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <h2>🏅 Player Overview &amp; Statistics</h2>
+        <p class="section-subtitle">Your personal gaming milestones and activity.</p>
+      </div>
+      <button type="button" id="profile-view-all-stats">View Full Statistics →</button>
+    </div>
+
+    <div class="stats-grid" id="profile-stats-grid"></div>
+  </section>
+
+  <!-- CUSTOM COLLECTIONS SECTION -->
+  <section id="section-collections" class="page-section hidden" aria-label="Custom Collections">
+    <div id="collections-overview">
+      <div class="section-header">
+        <div>
+          <h2>📁 Custom Collections</h2>
+          <p class="section-subtitle">Organise your games into custom lists. Games can belong to multiple collections.</p>
+        </div>
+      </div>
+
+      <div class="collection-creator">
+        <div class="collection-create-row">
+          <input type="text" id="new-collection-name" class="text-input" maxlength="40" placeholder="New collection name (e.g. Best Racing Games)...">
+          <button type="button" id="create-collection-btn" class="primary-btn">+ Create Collection</button>
+        </div>
+        <div class="suggestion-chips">
+          <span>Quick ideas:</span>
+          <button type="button" class="chip-btn" data-suggestion="My Favourite Games">My Favourite Games</button>
+          <button type="button" class="chip-btn" data-suggestion="Games to Try">Games to Try</button>
+          <button type="button" class="chip-btn" data-suggestion="Best Racing Games">Best Racing Games</button>
+          <button type="button" class="chip-btn" data-suggestion="Scary Games">Scary Games</button>
+          <button type="button" class="chip-btn" data-suggestion="My Top Games">My Top Games</button>
+        </div>
+      </div>
+
+      <div class="collections-grid" id="collections-grid"></div>
+    </div>
+
+    <div id="collection-detail" class="hidden">
+      <div class="collection-detail-header">
+        <div class="collection-detail-top">
+          <div>
+            <h2 id="open-collection-title" style="margin:0 0 4px;">Collection</h2>
+            <span class="section-subtitle" id="open-collection-count">0 games</span>
+          </div>
+          <div class="collection-detail-actions">
+            <button type="button" id="back-to-collections">← All Collections</button>
+            <button type="button" id="rename-open-collection">✏️ Rename</button>
+            <button type="button" id="delete-open-collection" style="color:#ff6b6b;">🗑️ Delete</button>
+          </div>
+        </div>
+
+        <div class="collection-add-search">
+          <input type="text" id="collection-game-search" class="text-input" placeholder="Search games to add to this collection...">
+          <div class="collection-search-results" id="collection-search-results"></div>
+        </div>
+      </div>
+
+      <div class="grid" id="collection-games-grid"></div>
+    </div>
+  </section>
+
+  <!-- ADD TO COLLECTIONS MODAL -->
+  <div class="modal-backdrop hidden" id="collection-modal" role="dialog" aria-modal="true" aria-labelledby="modal-game-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-game-title">Add to Collections</h3>
+        <button type="button" class="modal-close" id="close-collection-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-collection-list" id="modal-collection-list"></div>
+      <div class="modal-new-collection">
+        <input type="text" id="modal-new-collection-input" class="text-input" maxlength="40" placeholder="New collection name...">
+        <button type="button" id="modal-create-collection-btn" class="primary-btn">+ Add</button>
+      </div>
+    </div>
   </div>
-
-  <div class="grid" id="app-grid"></div>
 
   <script>
     const repos = {
@@ -400,14 +1051,17 @@ function openWebsite(url) {
     }
 
     allGames.sort((a, b) => a.name.localeCompare(b.name));
+    const gameByUrl = new Map(allGames.map(game => [game.url, game]));
     const grid = document.getElementById('app-grid');
     const search = document.getElementById('search');
 
-    // Favourites, recently played, play counts and view mode are saved in this browser.
+    // Favourites, recently played, play counts, view mode, profile & collections are saved in this browser.
     const FAVORITES_KEY = 'homeClassroomFavorites';
     const RECENT_KEY = 'homeClassroomRecentlyPlayed';
     const PLAY_COUNTS_KEY = 'homeClassroomPlayCounts';
     const VIEW_MODE_KEY = 'homeClassroomViewMode';
+    const PROFILE_KEY = 'homeClassroomProfile';
+    const COLLECTIONS_KEY = 'homeClassroomCollections';
 
     function loadSavedList(key) {
       try {
@@ -434,6 +1088,56 @@ function openWebsite(url) {
     let currentCategory = 'all';
     let currentSort = 'az';
     let currentViewMode = 'grid';
+    let activeSection = 'games';
+
+    // Profile state
+    const AVATAR_EMOJIS = ['🎮', '🕹️', '👾', '🚀', '🦊', '🐉', '🤖', '👻', '🏆', '⚡', '🔥', '🐱', '🐼', '🦄', '🥷', '🧙‍♂️', '👑', '🎯', '🏎️', '🌟'];
+    const PROFILE_COLORS = ['#2878ff', '#9333ea', '#16a34a', '#e33b3b', '#f59e0b', '#ec4899', '#06b6d4', '#6366f1'];
+
+    function loadProfile() {
+      const saved = loadSavedObject(PROFILE_KEY);
+      return {
+        username: typeof saved.username === 'string' && saved.username.trim() ? saved.username.trim() : 'Player 1',
+        avatar: AVATAR_EMOJIS.includes(saved.avatar) ? saved.avatar : '🎮',
+        color: typeof saved.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(saved.color) ? saved.color : '#2878ff'
+      };
+    }
+
+    let playerProfile = loadProfile();
+    let draftAvatar = playerProfile.avatar;
+    let draftColor = playerProfile.color;
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(playerProfile));
+      } catch (error) {
+        console.warn('Could not save profile in this browser.', error);
+      }
+    }
+
+    // Collections state
+    function loadCollections() {
+      const raw = loadSavedList(COLLECTIONS_KEY);
+      return raw
+        .filter(item => item && typeof item === 'object' && typeof item.id === 'string' && typeof item.name === 'string')
+        .map(item => ({
+          id: item.id,
+          name: item.name,
+          games: Array.isArray(item.games) ? item.games.filter(url => gameByUrl.has(url)) : []
+        }));
+    }
+
+    let collections = loadCollections();
+    let openCollectionId = null;
+    let modalTargetGameUrl = null;
+
+    function saveCollections() {
+      try {
+        localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
+      } catch (error) {
+        console.warn('Could not save collections in this browser.', error);
+      }
+    }
 
     const categoryButtons = [...document.querySelectorAll('[data-category]')];
     const randomButton = document.getElementById('random-game');
@@ -539,7 +1243,7 @@ function openWebsite(url) {
 
       if (currentView === 'recent') {
         return recentlyPlayed
-          .map(url => allGames.find(game => game.url === url))
+          .map(url => gameByUrl.get(url))
           .filter(Boolean);
       }
 
@@ -583,6 +1287,312 @@ function openWebsite(url) {
       return emojis[category] || emojis.Arcade;
     }
 
+    function computeGamingStats() {
+      let totalLaunches = 0;
+      let uniqueGamesPlayed = 0;
+      let mostPlayedGame = null;
+      let mostPlayedCount = 0;
+      let leastPlayedGame = null;
+      let leastPlayedCount = Infinity;
+      const categoryCounts = {};
+
+      allGames.forEach(game => {
+        const count = getPlayCount(game);
+        if (count > 0) {
+          totalLaunches += count;
+          uniqueGamesPlayed += 1;
+
+          if (count > mostPlayedCount) {
+            mostPlayedCount = count;
+            mostPlayedGame = game;
+          }
+          if (count < leastPlayedCount) {
+            leastPlayedCount = count;
+            leastPlayedGame = game;
+          }
+
+          getGameCategories(game).forEach(cat => {
+            categoryCounts[cat] = (categoryCounts[cat] || 0) + count;
+          });
+        }
+      });
+
+      let mostPlayedCategory = null;
+      let mostPlayedCategoryCount = 0;
+      for (const [cat, count] of Object.entries(categoryCounts)) {
+        if (count > mostPlayedCategoryCount) {
+          mostPlayedCategoryCount = count;
+          mostPlayedCategory = cat;
+        }
+      }
+
+      const favoriteGamesList = allGames.filter(game => favorites.has(game.url));
+      let favoriteGame = null;
+      if (favoriteGamesList.length > 0) {
+        favoriteGame = [...favoriteGamesList].sort((a, b) => (getPlayCount(b) - getPlayCount(a)) || a.name.localeCompare(b.name))[0];
+      }
+
+      return {
+        totalGamesPlayed: uniqueGamesPlayed,
+        totalLaunches,
+        differentGamesPlayed: uniqueGamesPlayed,
+        totalAvailable: allGames.length,
+        mostPlayedGame,
+        mostPlayedCount,
+        leastPlayedGame,
+        leastPlayedCount: leastPlayedGame ? leastPlayedCount : 0,
+        favoriteGame,
+        favoriteCount: favoriteGamesList.length,
+        mostPlayedCategory,
+        mostPlayedCategoryCount
+      };
+    }
+
+    function createStatCard(title, icon, value, subtitle) {
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+
+      const header = document.createElement('div');
+      header.className = 'stat-card-header';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = title;
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'stat-card-icon';
+      iconSpan.textContent = icon;
+      header.append(titleSpan, iconSpan);
+
+      const valDiv = document.createElement('div');
+      valDiv.className = 'stat-card-value';
+      valDiv.textContent = value;
+
+      const subDiv = document.createElement('div');
+      subDiv.className = 'stat-card-sub';
+      subDiv.textContent = subtitle;
+
+      card.append(header, valDiv, subDiv);
+      return card;
+    }
+
+    function updateStatisticsSection() {
+      const stats = computeGamingStats();
+      const cardsGrid = document.getElementById('stats-cards-grid');
+      cardsGrid.innerHTML = '';
+
+      cardsGrid.append(
+        createStatCard(
+          'Total Games Played',
+          '🎮',
+          String(stats.totalGamesPlayed),
+          `${stats.totalLaunches} total session${stats.totalLaunches === 1 ? '' : 's'} played`
+        ),
+        createStatCard(
+          'Total Game Launches',
+          '🚀',
+          String(stats.totalLaunches),
+          'Total times Play was clicked'
+        ),
+        createStatCard(
+          'Different Games Played',
+          '🧭',
+          `${stats.differentGamesPlayed} / ${stats.totalAvailable}`,
+          `${Math.round((stats.differentGamesPlayed / Math.max(1, stats.totalAvailable)) * 100)}% of library explored`
+        ),
+        createStatCard(
+          'Most Played Game',
+          '🏆',
+          stats.mostPlayedGame ? `${getGameEmoji(stats.mostPlayedGame)} ${stats.mostPlayedGame.name}` : 'None yet',
+          stats.mostPlayedGame ? `${stats.mostPlayedCount} launch${stats.mostPlayedCount === 1 ? '' : 'es'}` : 'Launch a game to start tracking'
+        ),
+        createStatCard(
+          'Least Played Game',
+          '🌱',
+          stats.leastPlayedGame ? `${getGameEmoji(stats.leastPlayedGame)} ${stats.leastPlayedGame.name}` : 'None yet',
+          stats.leastPlayedGame ? `${stats.leastPlayedCount} launch${stats.leastPlayedCount === 1 ? '' : 'es'} (among played)` : 'No games launched yet'
+        ),
+        createStatCard(
+          'Favourite Game',
+          '★',
+          stats.favoriteGame ? `${getGameEmoji(stats.favoriteGame)} ${stats.favoriteGame.name}` : 'None yet',
+          stats.favoriteGame
+            ? (stats.favoriteCount > 1 ? `Top of ${stats.favoriteCount} starred games` : `${getPlayCount(stats.favoriteGame)} launch${getPlayCount(stats.favoriteGame) === 1 ? '' : 'es'}`)
+            : 'Star a game with ☆ to set'
+        ),
+        createStatCard(
+          'Most Played Category',
+          '📂',
+          stats.mostPlayedCategory || 'None yet',
+          stats.mostPlayedCategory ? `${stats.mostPlayedCategoryCount} category launch${stats.mostPlayedCategoryCount === 1 ? '' : 'es'}` : 'Play games to see top genre'
+        ),
+        createStatCard(
+          'Custom Collections',
+          '📁',
+          String(collections.length),
+          `${favorites.size} favourited game${favorites.size === 1 ? '' : 's'}`
+        )
+      );
+
+      const recentList = document.getElementById('stats-recent-list');
+      recentList.innerHTML = '';
+      const recentGames = recentlyPlayed.map(url => gameByUrl.get(url)).filter(Boolean);
+
+      if (recentGames.length === 0) {
+        const empty = document.createElement('span');
+        empty.style.color = 'var(--muted)';
+        empty.textContent = 'No games played yet. Launch any game to see your history here.';
+        recentList.appendChild(empty);
+        return;
+      }
+
+      recentGames.forEach(game => {
+        const row = document.createElement('div');
+        row.className = 'recent-stat-row';
+
+        const left = document.createElement('div');
+        left.className = 'recent-stat-left';
+
+        const icon = document.createElement('span');
+        icon.textContent = getGameEmoji(game);
+        icon.style.fontSize = '20px';
+
+        const title = document.createElement('span');
+        title.className = 'recent-stat-title';
+        title.textContent = game.name;
+
+        const count = getPlayCount(game);
+        const meta = document.createElement('span');
+        meta.className = 'recent-stat-meta';
+        meta.textContent = `${getGameCategoryLabel(game)} • ${count} play${count === 1 ? '' : 's'}`;
+
+        left.append(icon, title, meta);
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.textContent = '▶ Play';
+        playBtn.addEventListener('click', () => launchGame(game));
+
+        row.append(left, playBtn);
+        recentList.appendChild(row);
+      });
+    }
+
+    function updateProfileUI() {
+      const stats = computeGamingStats();
+      document.documentElement.style.setProperty('--profile-color', playerProfile.color);
+
+      // Header badge
+      document.getElementById('header-avatar').textContent = playerProfile.avatar;
+      document.getElementById('header-username').textContent = playerProfile.username;
+      document.getElementById('header-meta').textContent = `${stats.totalGamesPlayed} game${stats.totalGamesPlayed === 1 ? '' : 's'} played • ${stats.totalLaunches} launch${stats.totalLaunches === 1 ? '' : 'es'}`;
+
+      // Profile section banner
+      document.getElementById('profile-avatar-display').textContent = playerProfile.avatar;
+      document.getElementById('profile-username-display').textContent = playerProfile.username;
+      document.getElementById('profile-tagline').textContent = `${stats.totalGamesPlayed} different games played • ${stats.favoriteCount} favourite${stats.favoriteCount === 1 ? '' : 's'} • ${collections.length} collection${collections.length === 1 ? '' : 's'}`;
+
+      // Profile stats cards
+      const profileStatsGrid = document.getElementById('profile-stats-grid');
+      profileStatsGrid.innerHTML = '';
+      profileStatsGrid.append(
+        createStatCard(
+          'Total Games Played',
+          '🎮',
+          String(stats.totalGamesPlayed),
+          `${stats.differentGamesPlayed} unique games (${stats.totalLaunches} launches)`
+        ),
+        createStatCard(
+          'Favourite Game',
+          '★',
+          stats.favoriteGame ? `${getGameEmoji(stats.favoriteGame)} ${stats.favoriteGame.name}` : 'None yet',
+          stats.favoriteGame ? `${getPlayCount(stats.favoriteGame)} play${getPlayCount(stats.favoriteGame) === 1 ? '' : 's'}` : 'Star any game to display here'
+        ),
+        createStatCard(
+          'Most Played Game',
+          '🏆',
+          stats.mostPlayedGame ? `${getGameEmoji(stats.mostPlayedGame)} ${stats.mostPlayedGame.name}` : 'None yet',
+          stats.mostPlayedGame ? `${stats.mostPlayedCount} launch${stats.mostPlayedCount === 1 ? '' : 'es'}` : 'No plays recorded yet'
+        ),
+        createStatCard(
+          'Favourite Category',
+          '📂',
+          stats.mostPlayedCategory || 'None yet',
+          stats.mostPlayedCategory ? `${stats.mostPlayedCategoryCount} launch${stats.mostPlayedCategoryCount === 1 ? '' : 'es'}` : 'Play games to discover'
+        )
+      );
+    }
+
+    function initProfileEditor() {
+      const avatarPicker = document.getElementById('avatar-picker');
+      const colorPicker = document.getElementById('profile-color-picker');
+      const usernameInput = document.getElementById('profile-username-input');
+      const editorBox = document.getElementById('profile-editor');
+
+      avatarPicker.innerHTML = '';
+      AVATAR_EMOJIS.forEach(emoji => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-option';
+        btn.textContent = emoji;
+        btn.dataset.emoji = emoji;
+        btn.addEventListener('click', () => {
+          draftAvatar = emoji;
+          syncProfileEditorSelections();
+        });
+        avatarPicker.appendChild(btn);
+      });
+
+      colorPicker.innerHTML = '';
+      PROFILE_COLORS.forEach(hex => {
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.className = 'color-swatch';
+        swatch.style.background = hex;
+        swatch.dataset.color = hex;
+        swatch.title = hex;
+        swatch.addEventListener('click', () => {
+          draftColor = hex;
+          syncProfileEditorSelections();
+        });
+        colorPicker.appendChild(swatch);
+      });
+
+      function syncProfileEditorSelections() {
+        [...avatarPicker.querySelectorAll('.emoji-option')].forEach(b => {
+          b.classList.toggle('selected', b.dataset.emoji === draftAvatar);
+        });
+        [...colorPicker.querySelectorAll('.color-swatch')].forEach(s => {
+          s.classList.toggle('selected', s.dataset.color === draftColor);
+        });
+      }
+
+      document.getElementById('toggle-edit-profile').addEventListener('click', () => {
+        draftAvatar = playerProfile.avatar;
+        draftColor = playerProfile.color;
+        usernameInput.value = playerProfile.username;
+        syncProfileEditorSelections();
+        editorBox.classList.toggle('hidden');
+      });
+
+      document.getElementById('cancel-profile-btn').addEventListener('click', () => {
+        editorBox.classList.add('hidden');
+      });
+
+      document.getElementById('save-profile-btn').addEventListener('click', () => {
+        const cleanName = usernameInput.value.trim() || 'Player 1';
+        playerProfile = {
+          username: cleanName.slice(0, 24),
+          avatar: draftAvatar,
+          color: draftColor
+        };
+        saveProfile();
+        updateProfileUI();
+        editorBox.classList.add('hidden');
+      });
+
+      document.getElementById('profile-view-all-stats').addEventListener('click', () => {
+        switchSection('statistics');
+      });
+    }
+
     function launchGame(game) {
       playCounts[game.url] = getPlayCount(game) + 1;
       savePlayCounts();
@@ -593,6 +1603,8 @@ function openWebsite(url) {
       ].slice(0, 10);
       saveRecentlyPlayed();
       updateDashboard();
+      updateStatisticsSection();
+      updateProfileUI();
 
       if (currentSort === 'most-played' || currentSort === 'least-played' || currentView === 'recent') {
         filterApps();
@@ -648,7 +1660,7 @@ function openWebsite(url) {
     function updateDashboard() {
       const continueBox = document.getElementById('continue-playing');
       const recentGame = recentlyPlayed.length
-        ? allGames.find(game => game.url === recentlyPlayed[0])
+        ? gameByUrl.get(recentlyPlayed[0])
         : null;
 
       if (recentGame) {
@@ -696,6 +1708,88 @@ function openWebsite(url) {
       dayBox.append(dayIcon, dayInfo, dayPlay);
     }
 
+    function buildGameCard(game, options = {}) {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+
+      const emoji = getGameEmoji(game);
+      const categoryLabel = getGameCategoryLabel(game);
+
+      const thumb = document.createElement('div');
+      thumb.className = 'game-thumb';
+      const thumbLabel = document.createElement('span');
+      thumbLabel.textContent = `${emoji}  ${game.name}`;
+      thumb.appendChild(thumbLabel);
+
+      const listInfo = document.createElement('div');
+      listInfo.className = 'game-list-info';
+
+      const listEmoji = document.createElement('span');
+      listEmoji.className = 'game-list-emoji';
+      listEmoji.textContent = emoji;
+
+      const listTitle = document.createElement('span');
+      listTitle.className = 'game-list-title';
+      listTitle.textContent = game.name;
+
+      const listCategory = document.createElement('span');
+      listCategory.className = 'game-list-category';
+      listCategory.textContent = categoryLabel;
+
+      listInfo.append(listEmoji, listTitle, listCategory);
+
+      const actions = document.createElement('div');
+      actions.className = 'game-card-actions';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'play-button';
+      btn.textContent = '▶ Play';
+      btn.dataset.gameUrl = game.url;
+      btn.addEventListener('click', () => launchGame(game));
+
+      const favoriteBtn = document.createElement('button');
+      favoriteBtn.type = 'button';
+      favoriteBtn.className = 'favorite-button';
+      favoriteBtn.textContent = favorites.has(game.url) ? '★' : '☆';
+      favoriteBtn.title = favorites.has(game.url) ? 'Remove from favourites' : 'Add to favourites';
+      favoriteBtn.setAttribute('aria-label', favoriteBtn.title);
+      favoriteBtn.addEventListener('click', () => {
+        if (favorites.has(game.url)) favorites.delete(game.url);
+        else favorites.add(game.url);
+        saveFavorites();
+        filterApps();
+        updateStatisticsSection();
+        updateProfileUI();
+        if (openCollectionId) renderOpenCollection();
+      });
+
+      const collectionBtn = document.createElement('button');
+      collectionBtn.type = 'button';
+      collectionBtn.className = 'collection-btn';
+      const inCount = collections.filter(c => c.games.includes(game.url)).length;
+      collectionBtn.textContent = inCount > 0 ? `📁${inCount}` : '📁';
+      collectionBtn.title = 'Add or remove from collections';
+      collectionBtn.setAttribute('aria-label', 'Add or remove from collections');
+      collectionBtn.addEventListener('click', () => openCollectionModal(game));
+
+      actions.append(btn, favoriteBtn, collectionBtn);
+
+      if (typeof options.onRemoveFromCollection === 'function') {
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-collection-btn';
+        removeBtn.textContent = '✕';
+        removeBtn.title = 'Remove from this collection';
+        removeBtn.setAttribute('aria-label', 'Remove from this collection');
+        removeBtn.addEventListener('click', options.onRemoveFromCollection);
+        actions.appendChild(removeBtn);
+      }
+
+      card.append(thumb, listInfo, actions);
+      return card;
+    }
+
     function renderButtons(list) {
       grid.innerHTML = '';
 
@@ -710,61 +1804,7 @@ function openWebsite(url) {
       }
 
       list.forEach(game => {
-        const card = document.createElement('div');
-        card.className = 'game-card';
-
-        const emoji = getGameEmoji(game);
-        const categoryLabel = getGameCategoryLabel(game);
-
-        const thumb = document.createElement('div');
-        thumb.className = 'game-thumb';
-        const thumbLabel = document.createElement('span');
-        thumbLabel.textContent = `${emoji}  ${game.name}`;
-        thumb.appendChild(thumbLabel);
-
-        const listInfo = document.createElement('div');
-        listInfo.className = 'game-list-info';
-
-        const listEmoji = document.createElement('span');
-        listEmoji.className = 'game-list-emoji';
-        listEmoji.textContent = emoji;
-
-        const listTitle = document.createElement('span');
-        listTitle.className = 'game-list-title';
-        listTitle.textContent = game.name;
-
-        const listCategory = document.createElement('span');
-        listCategory.className = 'game-list-category';
-        listCategory.textContent = categoryLabel;
-
-        listInfo.append(listEmoji, listTitle, listCategory);
-
-        const actions = document.createElement('div');
-        actions.className = 'game-card-actions';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'play-button';
-        btn.textContent = '▶ Play';
-        btn.dataset.gameUrl = game.url;
-        btn.addEventListener('click', () => launchGame(game));
-
-        const favoriteBtn = document.createElement('button');
-        favoriteBtn.type = 'button';
-        favoriteBtn.className = 'favorite-button';
-        favoriteBtn.textContent = favorites.has(game.url) ? '★' : '☆';
-        favoriteBtn.title = favorites.has(game.url) ? 'Remove from favourites' : 'Add to favourites';
-        favoriteBtn.setAttribute('aria-label', favoriteBtn.title);
-        favoriteBtn.addEventListener('click', () => {
-          if (favorites.has(game.url)) favorites.delete(game.url);
-          else favorites.add(game.url);
-          saveFavorites();
-          filterApps();
-        });
-
-        actions.append(btn, favoriteBtn);
-        card.append(thumb, listInfo, actions);
-        grid.appendChild(card);
+        grid.appendChild(buildGameCard(game));
       });
 
       updateFilterButtons();
@@ -779,6 +1819,356 @@ function openWebsite(url) {
       updateCategoryButtons();
     }
 
+    // Custom Collections Logic
+    function createCollection(name) {
+      const clean = name.trim();
+      if (!clean) return null;
+      const newCol = {
+        id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name: clean.slice(0, 40),
+        games: []
+      };
+      collections.push(newCol);
+      saveCollections();
+      renderCollectionsOverview();
+      updateStatisticsSection();
+      updateProfileUI();
+      return newCol;
+    }
+
+    function renameCollection(colId) {
+      const col = collections.find(c => c.id === colId);
+      if (!col) return;
+      const nextName = prompt('Enter a new name for this collection:', col.name);
+      if (nextName && nextName.trim()) {
+        col.name = nextName.trim().slice(0, 40);
+        saveCollections();
+        renderCollectionsOverview();
+        if (openCollectionId === colId) renderOpenCollection();
+      }
+    }
+
+    function deleteCollection(colId) {
+      const col = collections.find(c => c.id === colId);
+      if (!col) return;
+      if (!confirm(`Delete the collection "${col.name}"?`)) return;
+      collections = collections.filter(c => c.id !== colId);
+      saveCollections();
+      if (openCollectionId === colId) {
+        openCollectionId = null;
+        document.getElementById('collection-detail').classList.add('hidden');
+        document.getElementById('collections-overview').classList.remove('hidden');
+      }
+      renderCollectionsOverview();
+      filterApps();
+      updateStatisticsSection();
+      updateProfileUI();
+    }
+
+    function renderCollectionsOverview() {
+      const container = document.getElementById('collections-grid');
+      container.innerHTML = '';
+
+      if (collections.length === 0) {
+        const empty = document.createElement('p');
+        empty.style.color = 'var(--muted)';
+        empty.textContent = 'No custom collections yet. Create one above or click 📁 on any game card!';
+        container.appendChild(empty);
+        return;
+      }
+
+      collections.forEach(col => {
+        const card = document.createElement('div');
+        card.className = 'collection-card';
+
+        const top = document.createElement('div');
+        top.className = 'collection-card-top';
+        top.addEventListener('click', () => openCollectionDetail(col.id));
+
+        const title = document.createElement('h3');
+        title.className = 'collection-card-title';
+        title.textContent = col.name;
+
+        const meta = document.createElement('div');
+        meta.className = 'collection-card-meta';
+        meta.textContent = `${col.games.length} game${col.games.length === 1 ? '' : 's'}`;
+
+        const preview = document.createElement('div');
+        preview.className = 'collection-preview-emojis';
+        const sampleGames = col.games.map(u => gameByUrl.get(u)).filter(Boolean).slice(0, 6);
+        preview.textContent = sampleGames.length ? sampleGames.map(g => getGameEmoji(g)).join(' ') : '📂 Empty';
+
+        top.append(title, meta, preview);
+
+        const btns = document.createElement('div');
+        btns.className = 'collection-card-buttons';
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'primary-btn';
+        openBtn.textContent = 'Open';
+        openBtn.addEventListener('click', () => openCollectionDetail(col.id));
+
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.textContent = 'Rename';
+        renameBtn.addEventListener('click', () => renameCollection(col.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.style.color = '#ff6b6b';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => deleteCollection(col.id));
+
+        btns.append(openBtn, renameBtn, delBtn);
+        card.append(top, btns);
+        container.appendChild(card);
+      });
+    }
+
+    function openCollectionDetail(colId) {
+      openCollectionId = colId;
+      document.getElementById('collections-overview').classList.add('hidden');
+      document.getElementById('collection-detail').classList.remove('hidden');
+      document.getElementById('collection-game-search').value = '';
+      document.getElementById('collection-search-results').innerHTML = '';
+      renderOpenCollection();
+    }
+
+    function renderOpenCollection() {
+      const col = collections.find(c => c.id === openCollectionId);
+      if (!col) return;
+
+      document.getElementById('open-collection-title').textContent = `📁 ${col.name}`;
+      document.getElementById('open-collection-count').textContent = `${col.games.length} game${col.games.length === 1 ? '' : 's'}`;
+
+      const gamesGrid = document.getElementById('collection-games-grid');
+      gamesGrid.innerHTML = '';
+
+      const gamesInCol = col.games.map(url => gameByUrl.get(url)).filter(Boolean);
+      if (gamesInCol.length === 0) {
+        const msg = document.createElement('p');
+        msg.style.color = 'var(--muted)';
+        msg.textContent = 'This collection is empty. Use the search box above to add games!';
+        gamesGrid.appendChild(msg);
+        return;
+      }
+
+      gamesInCol.forEach(game => {
+        const card = buildGameCard(game, {
+          onRemoveFromCollection: () => {
+            col.games = col.games.filter(u => u !== game.url);
+            saveCollections();
+            renderOpenCollection();
+            renderCollectionsOverview();
+            filterApps();
+          }
+        });
+        gamesGrid.appendChild(card);
+      });
+    }
+
+    function renderCollectionSearchResults() {
+      const col = collections.find(c => c.id === openCollectionId);
+      const resultsBox = document.getElementById('collection-search-results');
+      const query = document.getElementById('collection-game-search').value.trim().toLowerCase();
+      resultsBox.innerHTML = '';
+
+      if (!col || !query) return;
+
+      const matches = allGames.filter(g => g.name.toLowerCase().includes(query)).slice(0, 12);
+      if (matches.length === 0) {
+        const none = document.createElement('div');
+        none.style.color = 'var(--muted)';
+        none.style.fontSize = '13px';
+        none.textContent = 'No matching games found.';
+        resultsBox.appendChild(none);
+        return;
+      }
+
+      matches.forEach(game => {
+        const item = document.createElement('div');
+        item.className = 'collection-search-item';
+
+        const label = document.createElement('span');
+        label.textContent = `${getGameEmoji(game)} ${game.name}`;
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        const alreadyIn = col.games.includes(game.url);
+        addBtn.textContent = alreadyIn ? '✓ Added' : '+ Add';
+        if (alreadyIn) addBtn.disabled = true;
+
+        addBtn.addEventListener('click', () => {
+          if (!col.games.includes(game.url)) {
+            col.games.push(game.url);
+            saveCollections();
+            renderOpenCollection();
+            renderCollectionsOverview();
+            renderCollectionSearchResults();
+            filterApps();
+          }
+        });
+
+        item.append(label, addBtn);
+        resultsBox.appendChild(item);
+      });
+    }
+
+    function openCollectionModal(game) {
+      modalTargetGameUrl = game.url;
+      document.getElementById('modal-game-title').textContent = `${getGameEmoji(game)} ${game.name}`;
+      document.getElementById('modal-new-collection-input').value = '';
+      renderCollectionModalList();
+      document.getElementById('collection-modal').classList.remove('hidden');
+    }
+
+    function closeCollectionModal() {
+      modalTargetGameUrl = null;
+      document.getElementById('collection-modal').classList.add('hidden');
+    }
+
+    function renderCollectionModalList() {
+      const list = document.getElementById('modal-collection-list');
+      list.innerHTML = '';
+
+      if (collections.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.color = 'var(--muted)';
+        empty.style.fontSize = '13px';
+        empty.textContent = 'No collections yet. Create your first one below!';
+        list.appendChild(empty);
+        return;
+      }
+
+      collections.forEach(col => {
+        const row = document.createElement('label');
+        row.className = 'modal-collection-item';
+
+        const left = document.createElement('span');
+        left.className = 'modal-collection-left';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = col.games.includes(modalTargetGameUrl);
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) {
+            if (!col.games.includes(modalTargetGameUrl)) col.games.push(modalTargetGameUrl);
+          } else {
+            col.games = col.games.filter(u => u !== modalTargetGameUrl);
+          }
+          saveCollections();
+          renderCollectionsOverview();
+          if (openCollectionId === col.id) renderOpenCollection();
+          filterApps();
+          renderCollectionModalList();
+        });
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = col.name;
+
+        left.append(checkbox, nameSpan);
+
+        const countSpan = document.createElement('span');
+        countSpan.style.fontSize = '12px';
+        countSpan.style.color = 'var(--muted)';
+        countSpan.textContent = `${col.games.length} game${col.games.length === 1 ? '' : 's'}`;
+
+        row.append(left, countSpan);
+        list.appendChild(row);
+      });
+    }
+
+    // Navigation Tab Switching
+    const navTabs = [...document.querySelectorAll('.nav-tab')];
+    const sections = {
+      games: document.getElementById('section-games'),
+      collections: document.getElementById('section-collections'),
+      statistics: document.getElementById('section-statistics'),
+      profile: document.getElementById('section-profile')
+    };
+
+    function switchSection(sectionName) {
+      activeSection = sectionName;
+      navTabs.forEach(tab => tab.classList.toggle('active', tab.dataset.section === sectionName));
+      Object.entries(sections).forEach(([key, el]) => {
+        el.classList.toggle('hidden', key !== sectionName);
+      });
+
+      if (sectionName === 'statistics') updateStatisticsSection();
+      if (sectionName === 'profile') updateProfileUI();
+      if (sectionName === 'collections') {
+        renderCollectionsOverview();
+        if (openCollectionId) renderOpenCollection();
+      }
+    }
+
+    navTabs.forEach(tab => {
+      tab.addEventListener('click', () => switchSection(tab.dataset.section));
+    });
+
+    document.getElementById('header-profile-btn').addEventListener('click', () => {
+      switchSection('profile');
+    });
+
+    // Collections event listeners
+    document.getElementById('create-collection-btn').addEventListener('click', () => {
+      const input = document.getElementById('new-collection-name');
+      if (createCollection(input.value)) {
+        input.value = '';
+      }
+    });
+
+    document.getElementById('new-collection-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const input = e.target;
+        if (createCollection(input.value)) input.value = '';
+      }
+    });
+
+    document.querySelectorAll('[data-suggestion]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        createCollection(btn.dataset.suggestion);
+      });
+    });
+
+    document.getElementById('back-to-collections').addEventListener('click', () => {
+      openCollectionId = null;
+      document.getElementById('collection-detail').classList.add('hidden');
+      document.getElementById('collections-overview').classList.remove('hidden');
+      renderCollectionsOverview();
+    });
+
+    document.getElementById('rename-open-collection').addEventListener('click', () => {
+      if (openCollectionId) renameCollection(openCollectionId);
+    });
+
+    document.getElementById('delete-open-collection').addEventListener('click', () => {
+      if (openCollectionId) deleteCollection(openCollectionId);
+    });
+
+    document.getElementById('collection-game-search').addEventListener('input', renderCollectionSearchResults);
+
+    // Modal event listeners
+    document.getElementById('close-collection-modal').addEventListener('click', closeCollectionModal);
+    document.getElementById('collection-modal').addEventListener('click', e => {
+      if (e.target.id === 'collection-modal') closeCollectionModal();
+    });
+    document.getElementById('modal-create-collection-btn').addEventListener('click', () => {
+      const input = document.getElementById('modal-new-collection-input');
+      const created = createCollection(input.value);
+      if (created && modalTargetGameUrl) {
+        created.games.push(modalTargetGameUrl);
+        saveCollections();
+        input.value = '';
+        renderCollectionModalList();
+        renderCollectionsOverview();
+        if (openCollectionId === created.id) renderOpenCollection();
+        filterApps();
+      }
+    });
+
+    // Existing Games Listeners
     allButton.addEventListener('click', () => {
       currentView = 'all';
       filterApps();
@@ -831,7 +2221,13 @@ function openWebsite(url) {
     themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
 
     search.addEventListener('input', filterApps);
+
+    // Initial render
+    initProfileEditor();
     updateDashboard();
+    updateStatisticsSection();
+    updateProfileUI();
+    renderCollectionsOverview();
     filterApps();
   </script>
 

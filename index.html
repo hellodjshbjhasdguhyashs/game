@@ -4,11 +4,20 @@
   <meta charset="UTF-8">
   <title>Home-Classroom</title>
   <style>
-    body { font-family: sans-serif; padding: 20px; background: #121212; color: white; }
-    #search { width: 100%; max-width: 400px; padding: 12px; margin-bottom: 20px; font-size: 16px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: white; }
+    :root { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; }
+    body { font-family:sans-serif; padding:20px; background:var(--page-bg); color:var(--text); transition:background .2s,color .2s; }
+    #search { width:100%; max-width:400px; padding:12px; margin-bottom:20px; font-size:16px; border-radius:6px; border:1px solid var(--border); background:var(--panel-bg); color:var(--text); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-    button { padding: 14px; background: #242424; color: white; border: 1px solid #3a3a3a; border-radius: 6px; cursor: pointer; font-size: 14px; text-transform: capitalize; }
-    button:hover { background: #383838; }
+    button, select { padding:14px; background:var(--button-bg); color:var(--text); border:1px solid var(--border); border-radius:6px; cursor:pointer; font-size:14px; }
+    button:hover { background:var(--button-hover); }
+    select { padding:10px 12px; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
+    .toolbar label { color:var(--muted); font-size:14px; }
+    #random-game { background:var(--accent); border-color:var(--accent); font-weight:700; }
+    body[data-theme="light"] { --page-bg:#f4f5f7; --panel-bg:#fff; --button-bg:#fff; --button-hover:#e7eaf0; --text:#17191f; --muted:#555d6b; --border:#cbd0da; --accent:#2864d7; }
+    body[data-theme="neon-blue"] { --page-bg:#050b1a; --panel-bg:#0b1730; --button-bg:#102447; --button-hover:#183867; --text:#e8f6ff; --muted:#9ac9ed; --border:#1766a8; --accent:#00aaff; }
+    body[data-theme="purple"] { --page-bg:#160d20; --panel-bg:#241333; --button-bg:#321b45; --button-hover:#48265f; --text:#fff0ff; --muted:#d0b4df; --border:#70458b; --accent:#a64dff; }
+    body[data-theme="red"] { --page-bg:#1b0909; --panel-bg:#2b1111; --button-bg:#3a1717; --button-hover:#542020; --text:#fff0f0; --muted:#e0b5b5; --border:#7c3333; --accent:#e33b3b; }
 
     .game-filters {
       display: flex;
@@ -19,11 +28,11 @@
     .game-filters .filter-button {
       padding: 10px 14px;
       text-transform: none;
-      background: #1e1e1e;
+      background: var(--panel-bg);
     }
     .game-filters .filter-button.active {
-      background: #2878ff;
-      border-color: #2878ff;
+      background: var(--accent);
+      border-color: var(--accent);
     }
     .game-card {
       display: flex;
@@ -39,7 +48,7 @@
       flex: 0 0 46px;
       padding: 10px;
       font-size: 21px;
-      color: #ffd34e;
+      color: #e6ad20;
       text-transform: none;
     }
     #favorite-count {
@@ -58,6 +67,28 @@
     <button type="button" class="filter-button" id="show-favorites">★ Favourites <span id="favorite-count">0</span></button>
     <button type="button" class="filter-button" id="show-recent">Recently played</button>
   </nav>
+
+  <nav class="game-filters" aria-label="Game categories" id="category-filters">
+    <button type="button" class="filter-button active" data-category="all">All categories</button>
+    <button type="button" class="filter-button" data-category="Racing">Racing</button>
+    <button type="button" class="filter-button" data-category="Horror">Horror</button>
+    <button type="button" class="filter-button" data-category="Arcade">Arcade</button>
+    <button type="button" class="filter-button" data-category="Puzzle">Puzzle</button>
+    <button type="button" class="filter-button" data-category="Multiplayer">Multiplayer</button>
+    <button type="button" class="filter-button" data-category="Platformer">Platformer</button>
+  </nav>
+
+  <div class="toolbar">
+    <button type="button" id="random-game">🎲 Random game</button>
+    <label for="theme-select">Theme:</label>
+    <select id="theme-select">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="neon-blue">Neon Blue</option>
+      <option value="purple">Purple</option>
+      <option value="red">Red</option>
+    </select>
+  </div>
 
   <div class="grid" id="app-grid"></div>
 
@@ -238,6 +269,44 @@ function openWebsite(url) {
     let favorites = new Set(loadSavedList(FAVORITES_KEY));
     let recentlyPlayed = loadSavedList(RECENT_KEY).slice(0, 10);
     let currentView = 'all';
+    let currentCategory = 'all';
+
+    const categoryButtons = [...document.querySelectorAll('[data-category]')];
+    const randomButton = document.getElementById('random-game');
+    const themeSelect = document.getElementById('theme-select');
+    const THEME_KEY = 'homeClassroomTheme';
+
+    function applyTheme(theme) {
+      const allowed = ['dark', 'light', 'neon-blue', 'purple', 'red'];
+      const selected = allowed.includes(theme) ? theme : 'dark';
+      document.body.dataset.theme = selected;
+      themeSelect.value = selected;
+      try { localStorage.setItem(THEME_KEY, selected); } catch (error) {}
+    }
+
+    function getGameCategories(game) {
+      const name = game.name.toLowerCase();
+      const categories = new Set();
+      if (/car|racing|race|drift|moto|bike|kart|polytrack|slope|snow-rider|snow-road|traffic|parking|drive|motor|wheelie|nitro|rider/.test(name)) categories.add('Racing');
+      if (/fnaf|granny|horror|backrooms|bad-parenting|scary|zombie|vaporwave-escape|darkness|deadly-descent/.test(name)) categories.add('Horror');
+      if (/2048|puzzle|bloxorz|minesweeper|wordle|tetris|tetromino|maze|cut-the-rope|little-alchemy|impossible-quiz|riddle-school|pair-flip|slide-merge|rush-hour/.test(name)) categories.add('Puzzle');
+      if (/1-on-1|1v1|among-us|agar-io|bros|multiplayer|2-player|2 player|basket-random|soccer-random|volley-random|air-hockey|tube-jumpers|territorial|snowball-io|wrestle|^tag$|chess|ping-pong|table-tennis|stick-archers|clash-of-vikings|yohoho|ducklings-io|hole-io|paper-io/.test(name)) categories.add('Multiplayer');
+      if (/platform|vex|^run|jump|dadish|ovo|fireboy|watergirl|red-ball|fancy-pants|doodle-jump|helix|geometry-dash|pixel-speedrun|short-life|level-devil|stickman-hook|temple-run|subway-surfers|happy-wheels|ice-dodo|crossy-road|mario/.test(name)) categories.add('Platformer');
+      if (categories.size === 0 || /pac-man|flappy|fruit-ninja|space-invaders|asteroids|bullet-hell|idle-breakout|clicker|bacon-may-die|iron-snout/.test(name)) categories.add('Arcade');
+      return [...categories];
+    }
+
+    function categoryMatches(game) {
+      return currentCategory === 'all' || getGameCategories(game).includes(currentCategory);
+    }
+
+    function updateCategoryButtons() {
+      categoryButtons.forEach(button => button.classList.toggle('active', button.dataset.category === currentCategory));
+    }
+
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (error) {}
+    applyTheme(savedTheme);
 
     const allButton = document.getElementById('show-all');
     const favoritesButton = document.getElementById('show-favorites');
@@ -302,6 +371,7 @@ function openWebsite(url) {
         btn.type = 'button';
         btn.className = 'play-button';
         btn.textContent = game.name;
+        btn.dataset.gameUrl = game.url;
 
         const favoriteBtn = document.createElement('button');
         favoriteBtn.type = 'button';
@@ -406,9 +476,10 @@ function openWebsite(url) {
     function filterApps() {
       const query = search.value.trim().toLowerCase();
       const visibleGames = getVisibleGames().filter(game =>
-        game.name.toLowerCase().includes(query)
+        game.name.toLowerCase().includes(query) && categoryMatches(game)
       );
       renderButtons(visibleGames);
+      updateCategoryButtons();
     }
 
     allButton.addEventListener('click', () => {
@@ -425,6 +496,30 @@ function openWebsite(url) {
       currentView = 'recent';
       filterApps();
     });
+
+    categoryButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        currentCategory = button.dataset.category;
+        filterApps();
+      });
+    });
+
+    randomButton.addEventListener('click', () => {
+      const query = search.value.trim().toLowerCase();
+      const choices = getVisibleGames().filter(game =>
+        game.name.toLowerCase().includes(query) && categoryMatches(game)
+      );
+      if (!choices.length) {
+        alert('No games match the current search and filters.');
+        return;
+      }
+      const chosen = choices[Math.floor(Math.random() * choices.length)];
+      const playButton = [...grid.querySelectorAll('.play-button')]
+        .find(button => button.dataset.gameUrl === chosen.url);
+      if (playButton) playButton.click();
+    });
+
+    themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
 
     search.addEventListener('input', filterApps);
     filterApps();

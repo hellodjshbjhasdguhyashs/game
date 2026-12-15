@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>Home-Classroom</title>
   <style>
-    :root { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; }
+    :root { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; --thumb-bg:linear-gradient(135deg, #1e293b, #334155); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.85); }
     body { font-family:sans-serif; padding:20px; background:var(--page-bg); color:var(--text); transition:background .2s,color .2s; }
     #search { width:100%; max-width:400px; padding:12px; margin-bottom:20px; font-size:16px; border-radius:6px; border:1px solid var(--border); background:var(--panel-bg); color:var(--text); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
@@ -14,10 +14,10 @@
     .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
     .toolbar label { color:var(--muted); font-size:14px; }
     #random-game { background:var(--accent); border-color:var(--accent); font-weight:700; }
-    body[data-theme="light"] { --page-bg:#f4f5f7; --panel-bg:#fff; --button-bg:#fff; --button-hover:#e7eaf0; --text:#17191f; --muted:#555d6b; --border:#cbd0da; --accent:#2864d7; }
-    body[data-theme="neon-blue"] { --page-bg:#050b1a; --panel-bg:#0b1730; --button-bg:#102447; --button-hover:#183867; --text:#e8f6ff; --muted:#9ac9ed; --border:#1766a8; --accent:#00aaff; }
-    body[data-theme="purple"] { --page-bg:#160d20; --panel-bg:#241333; --button-bg:#321b45; --button-hover:#48265f; --text:#fff0ff; --muted:#d0b4df; --border:#70458b; --accent:#a64dff; }
-    body[data-theme="red"] { --page-bg:#1b0909; --panel-bg:#2b1111; --button-bg:#3a1717; --button-hover:#542020; --text:#fff0f0; --muted:#e0b5b5; --border:#7c3333; --accent:#e33b3b; }
+    body[data-theme="light"] { --page-bg:#f4f5f7; --panel-bg:#fff; --button-bg:#fff; --button-hover:#e7eaf0; --text:#17191f; --muted:#555d6b; --border:#cbd0da; --accent:#2864d7; --thumb-bg:linear-gradient(135deg, #cfe6ff, #9ec5fe); --thumb-text:#0f172a; --thumb-shadow:none; }
+    body[data-theme="neon-blue"] { --page-bg:#050b1a; --panel-bg:#0b1730; --button-bg:#102447; --button-hover:#183867; --text:#e8f6ff; --muted:#9ac9ed; --border:#1766a8; --accent:#00aaff; --thumb-bg:linear-gradient(135deg, #008cff, #33c2ff); --thumb-text:#03152e; --thumb-shadow:none; }
+    body[data-theme="purple"] { --page-bg:#160d20; --panel-bg:#241333; --button-bg:#321b45; --button-hover:#48265f; --text:#fff0ff; --muted:#d0b4df; --border:#70458b; --accent:#a64dff; --thumb-bg:linear-gradient(135deg, #581c87, #7e22ce); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.8); }
+    body[data-theme="red"] { --page-bg:#1b0909; --panel-bg:#2b1111; --button-bg:#3a1717; --button-hover:#542020; --text:#fff0f0; --muted:#e0b5b5; --border:#7c3333; --accent:#e33b3b; --thumb-bg:linear-gradient(135deg, #7f1d1d, #b91c1c); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.8); }
 
     .game-filters {
       display: flex;
@@ -100,15 +100,16 @@
       font-size: 36px;
       font-weight: 800;
       letter-spacing: 1px;
-      color: white;
-      background: linear-gradient(135deg, #263d68, #6b3b87);
+      color: var(--thumb-text);
+      background: var(--thumb-bg);
+      transition: background .2s, color .2s;
       overflow: hidden;
     }
     .game-thumb span {
       font-size: 14px;
       letter-spacing: .5px;
       text-transform: uppercase;
-      text-shadow: 0 2px 5px #000;
+      text-shadow: var(--thumb-shadow);
       overflow-wrap: anywhere;
     }
     .game-card-actions { display: flex; gap: 6px; padding: 7px; }
@@ -427,17 +428,17 @@ function openWebsite(url) {
       return getGameCategories(game)[0] || 'Arcade';
     }
 
-    function getGameVisual(game) {
+    function getGameEmoji(game) {
       const category = getGameCategoryLabel(game);
-      const visuals = {
-        Racing: ['🏎️', 'linear-gradient(135deg,#164e63,#0f766e)'],
-        Horror: ['👻', 'linear-gradient(135deg,#18181b,#7f1d1d)'],
-        Puzzle: ['🧩', 'linear-gradient(135deg,#4338ca,#7c3aed)'],
-        Multiplayer: ['👥', 'linear-gradient(135deg,#075985,#2563eb)'],
-        Platformer: ['🕹️', 'linear-gradient(135deg,#166534,#65a30d)'],
-        Arcade: ['🎮', 'linear-gradient(135deg,#7c2d12,#c2410c)']
+      const emojis = {
+        Racing: '🏎️',
+        Horror: '👻',
+        Puzzle: '🧩',
+        Multiplayer: '👥',
+        Platformer: '🕹️',
+        Arcade: '🎮'
       };
-      return visuals[category] || visuals.Arcade;
+      return emojis[category] || emojis.Arcade;
     }
 
     function launchGame(game) {
@@ -502,7 +503,7 @@ function openWebsite(url) {
         : null;
 
       if (recentGame) {
-        const [emoji] = getGameVisual(recentGame);
+        const emoji = getGameEmoji(recentGame);
         continueBox.innerHTML = '';
         const info = document.createElement('div');
         info.className = 'feature-info';
@@ -526,7 +527,7 @@ function openWebsite(url) {
       // The featured game changes daily and is the same for everyone using this list.
       const dayNumber = Math.floor(Date.now() / 86400000);
       const featuredGame = allGames[dayNumber % allGames.length];
-      const [featuredEmoji] = getGameVisual(featuredGame);
+      const featuredEmoji = getGameEmoji(featuredGame);
       const dayBox = document.getElementById('game-of-the-day');
       dayBox.innerHTML = '';
       const dayIcon = document.createElement('span');
@@ -563,10 +564,9 @@ function openWebsite(url) {
         const card = document.createElement('div');
         card.className = 'game-card';
 
-        const [emoji, background] = getGameVisual(game);
+        const emoji = getGameEmoji(game);
         const thumb = document.createElement('div');
         thumb.className = 'game-thumb';
-        thumb.style.background = background;
         const thumbLabel = document.createElement('span');
         thumbLabel.textContent = `${emoji}  ${game.name}`;
         thumb.appendChild(thumbLabel);

@@ -5,25 +5,203 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home-Classroom</title>
   <style>
-    :root { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; --thumb-bg:linear-gradient(135deg, #21354d, #3a4d63); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.85); --profile-color:#2878ff; }
-    body { font-family:sans-serif; padding:20px; background:var(--page-bg); color:var(--text); transition:background .2s,color .2s; }
-    #search, .text-input { width:100%; max-width:400px; padding:12px; margin-bottom:20px; font-size:16px; border-radius:6px; border:1px solid var(--border); background:var(--panel-bg); color:var(--text); box-sizing:border-box; }
-    .text-input { margin-bottom:0; font-size:14px; padding:10px 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-    .grid.list-view { display: flex; flex-direction: column; gap: 8px; }
-    button, select { padding:14px; background:var(--button-bg); color:var(--text); border:1px solid var(--border); border-radius:6px; cursor:pointer; font-size:14px; }
-    button:hover { background:var(--button-hover); }
-    select { padding:10px 12px; }
-    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
-    .toolbar label { color:var(--muted); font-size:14px; }
-    #random-game, .primary-btn { background:var(--accent); border-color:var(--accent); font-weight:700; color:#fff; }
-    #random-game:hover, .primary-btn:hover { filter:brightness(1.08); background:var(--accent); }
-    #view-toggle { padding:10px 12px; }
-    body[data-theme="dark"] { --page-bg:#121212; --panel-bg:#1e1e1e; --button-bg:#242424; --button-hover:#383838; --text:#fff; --muted:#bbb; --border:#3a3a3a; --accent:#2878ff; --thumb-bg:linear-gradient(135deg, #21354d, #3a4d63); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.85); }
-    body[data-theme="light"] { --page-bg:#f4f5f7; --panel-bg:#fff; --button-bg:#fff; --button-hover:#e7eaf0; --text:#17191f; --muted:#555d6b; --border:#cbd0da; --accent:#2864d7; --thumb-bg:linear-gradient(135deg, #bfe0ff, #8ec5ff); --thumb-text:#0b2239; --thumb-shadow:none; }
-    body[data-theme="neon-blue"] { --page-bg:#050b1a; --panel-bg:#0b1730; --button-bg:#102447; --button-hover:#183867; --text:#e8f6ff; --muted:#9ac9ed; --border:#1766a8; --accent:#00aaff; --thumb-bg:linear-gradient(135deg, #009dff, #00e5ff); --thumb-text:#031326; --thumb-shadow:none; }
-    body[data-theme="purple"] { --page-bg:#160d20; --panel-bg:#241333; --button-bg:#321b45; --button-hover:#48265f; --text:#fff0ff; --muted:#d0b4df; --border:#70458b; --accent:#a64dff; --thumb-bg:linear-gradient(135deg, #6b21a8, #9333ea); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.8); }
-    body[data-theme="red"] { --page-bg:#1b0909; --panel-bg:#2b1111; --button-bg:#3a1717; --button-hover:#542020; --text:#fff0f0; --muted:#e0b5b5; --border:#7c3333; --accent:#e33b3b; --thumb-bg:linear-gradient(135deg, #b91c1c, #e53935); --thumb-text:#ffffff; --thumb-shadow:0 2px 5px rgba(0, 0, 0, 0.8); }
+    :root {
+      --page-bg: #121212;
+      --page-bg-image: none;
+      --page-bg-size: auto;
+      --page-bg-position: center;
+      --page-bg-attachment: scroll;
+      --panel-bg: #1e1e1e;
+      --button-bg: #242424;
+      --button-hover: #383838;
+      --button-text: #ffffff;
+      --text: #ffffff;
+      --page-text: #ffffff;
+      --muted: #bbbbbb;
+      --border: #3a3a3a;
+      --accent: #2878ff;
+      --accent-text: #ffffff;
+      --thumb-bg: linear-gradient(135deg, #21354d, #3a4d63);
+      --thumb-text: #ffffff;
+      --thumb-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+      --profile-color: #2878ff;
+
+      /* Customisable Card & Animation Variables */
+      --card-radius: 9px;
+      --card-min-width: 195px;
+      --thumb-height: 104px;
+      --card-shadow: none;
+      --card-hover-transform: translateY(-3px);
+      --card-hover-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      --anim-duration: 0.2s;
+      --hover-duration: 0.18s;
+      --page-transition-duration: 0.22s;
+    }
+
+    body[data-theme="dark"] {
+      --page-bg: #121212;
+      --panel-bg: #1e1e1e;
+      --button-bg: #242424;
+      --button-hover: #383838;
+      --button-text: #ffffff;
+      --text: #ffffff;
+      --page-text: #ffffff;
+      --muted: #bbbbbb;
+      --border: #3a3a3a;
+      --accent: #2878ff;
+      --accent-text: #ffffff;
+      --thumb-bg: linear-gradient(135deg, #21354d, #3a4d63);
+      --thumb-text: #ffffff;
+      --thumb-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    }
+
+    body[data-theme="light"] {
+      --page-bg: #f4f5f7;
+      --panel-bg: #ffffff;
+      --button-bg: #ffffff;
+      --button-hover: #e7eaf0;
+      --button-text: #17191f;
+      --text: #17191f;
+      --page-text: #17191f;
+      --muted: #555d6b;
+      --border: #cbd0da;
+      --accent: #2864d7;
+      --accent-text: #ffffff;
+      --thumb-bg: linear-gradient(135deg, #bfe0ff, #8ec5ff);
+      --thumb-text: #0b2239;
+      --thumb-shadow: none;
+    }
+
+    body[data-theme="neon-blue"] {
+      --page-bg: #050b1a;
+      --panel-bg: #0b1730;
+      --button-bg: #102447;
+      --button-hover: #183867;
+      --button-text: #e8f6ff;
+      --text: #e8f6ff;
+      --page-text: #e8f6ff;
+      --muted: #9ac9ed;
+      --border: #1766a8;
+      --accent: #00aaff;
+      --accent-text: #031326;
+      --thumb-bg: linear-gradient(135deg, #009dff, #00e5ff);
+      --thumb-text: #031326;
+      --thumb-shadow: none;
+    }
+
+    body[data-theme="purple"] {
+      --page-bg: #160d20;
+      --panel-bg: #241333;
+      --button-bg: #321b45;
+      --button-hover: #48265f;
+      --button-text: #fff0ff;
+      --text: #fff0ff;
+      --page-text: #fff0ff;
+      --muted: #d0b4df;
+      --border: #70458b;
+      --accent: #a64dff;
+      --accent-text: #ffffff;
+      --thumb-bg: linear-gradient(135deg, #6b21a8, #9333ea);
+      --thumb-text: #ffffff;
+      --thumb-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+    }
+
+    body[data-theme="red"] {
+      --page-bg: #1b0909;
+      --panel-bg: #2b1111;
+      --button-bg: #3a1717;
+      --button-hover: #542020;
+      --button-text: #fff0f0;
+      --text: #fff0f0;
+      --page-text: #fff0f0;
+      --muted: #e0b5b5;
+      --border: #7c3333;
+      --accent: #e33b3b;
+      --accent-text: #ffffff;
+      --thumb-bg: linear-gradient(135deg, #b91c1c, #e53935);
+      --thumb-text: #ffffff;
+      --thumb-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+    }
+
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+      margin: 0;
+      background-color: var(--page-bg);
+      background-image: var(--page-bg-image);
+      background-size: var(--page-bg-size);
+      background-position: var(--page-bg-position);
+      background-attachment: var(--page-bg-attachment);
+      color: var(--page-text);
+      transition: background-color var(--anim-duration), color var(--anim-duration);
+    }
+
+    body.no-animations,
+    body.no-animations * {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    #search, .text-input {
+      width: 100%;
+      max-width: 400px;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-bg);
+      color: var(--text);
+      box-sizing: border-box;
+    }
+    .text-input { margin-bottom: 0; font-size: 14px; padding: 10px 12px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
+      gap: 10px;
+    }
+    .grid.list-view {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    button, select {
+      padding: 14px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background var(--hover-duration), transform var(--hover-duration), border-color var(--hover-duration), filter var(--hover-duration);
+    }
+    button:hover {
+      background: var(--button-hover);
+    }
+    select { padding: 10px 12px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+    .toolbar label { color: var(--page-text); font-size: 14px; font-weight: 600; }
+    #random-game, .primary-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+    #random-game:hover, .primary-btn:hover {
+      filter: brightness(1.08);
+      background: var(--accent);
+    }
+    #view-toggle { padding: 10px 12px; }
 
     /* Top Launcher Bar & Main Navigation */
     .top-bar {
@@ -33,6 +211,7 @@
       justify-content: space-between;
       gap: 12px;
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
@@ -43,6 +222,7 @@
       align-items: center;
       gap: 11px;
       background: var(--button-bg);
+      color: var(--button-text);
       border: 1px solid var(--border);
       border-left: 4px solid var(--profile-color);
       border-radius: 8px;
@@ -74,7 +254,7 @@
     .player-badge-name {
       font-weight: 700;
       font-size: 14px;
-      color: var(--text);
+      color: var(--button-text);
       overflow-wrap: anywhere;
     }
     .player-badge-meta {
@@ -84,17 +264,27 @@
     .main-nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
     .main-nav .nav-tab {
-      padding: 10px 14px;
+      padding: 9px 12px;
       background: var(--button-bg);
+      color: var(--button-text);
       font-weight: 600;
+      font-size: 13px;
     }
     .main-nav .nav-tab.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--accent-text);
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-section {
+      animation: pageFadeIn var(--page-transition-duration) ease-out;
     }
     .page-section.hidden {
       display: none;
@@ -110,16 +300,17 @@
       padding: 10px 14px;
       text-transform: none;
       background: var(--panel-bg);
+      color: var(--text);
     }
     .game-filters .filter-button.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--accent-text);
     }
-    #favorite-count {
+    #favorite-count, .pill-count {
       display: inline-block;
       margin-left: 4px;
-      opacity: .8;
+      opacity: .85;
     }
 
     .dashboard {
@@ -130,6 +321,7 @@
     }
     .feature-panel {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
@@ -146,21 +338,31 @@
     .feature-game strong { display: block; overflow-wrap: anywhere; margin-bottom: 5px; }
     .feature-game small { color: var(--muted); }
     .feature-game button { padding: 10px 13px; white-space: nowrap; }
+
+    /* Game Cards */
     .game-card {
       display: flex;
       flex-direction: column;
       min-width: 0;
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
       overflow: hidden;
       gap: 0;
+      transition: transform var(--hover-duration), box-shadow var(--hover-duration), border-color var(--hover-duration);
+    }
+    .game-card:hover {
+      transform: var(--card-hover-transform);
+      box-shadow: var(--card-hover-shadow);
+      border-color: var(--accent);
     }
     .game-thumb {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 104px;
+      min-height: var(--thumb-height);
       padding: 10px;
       text-align: center;
       font-size: 36px;
@@ -168,7 +370,7 @@
       letter-spacing: 1px;
       color: var(--thumb-text);
       background: var(--thumb-bg);
-      transition: background .2s, color .2s;
+      transition: background var(--anim-duration), color var(--anim-duration), min-height var(--anim-duration);
       overflow: hidden;
     }
     .game-thumb span {
@@ -178,11 +380,13 @@
       text-shadow: var(--thumb-shadow);
       overflow-wrap: anywhere;
     }
-    .game-card-actions { display: flex; gap: 5px; padding: 7px; }
-    .game-card .play-button { flex: 1; min-width: 0; padding: 11px 6px; overflow-wrap: anywhere; }
-    .game-card .favorite-button { flex: 0 0 40px; padding: 8px 4px; font-size: 20px; color: #e6ad20; text-transform: none; }
-    .game-card .collection-btn { flex: 0 0 38px; padding: 8px 4px; font-size: 15px; }
-    .game-card .remove-collection-btn { flex: 0 0 36px; padding: 8px 4px; font-size: 14px; color: #ff6b6b; }
+    .game-card-actions { display: flex; gap: 4px; padding: 7px; }
+    .game-card .play-button { flex: 1; min-width: 0; padding: 10px 5px; font-size: 13px; overflow-wrap: anywhere; }
+    .game-card .favorite-button { flex: 0 0 34px; padding: 8px 2px; font-size: 18px; color: #e6ad20; text-transform: none; }
+    .game-card .wishlist-button { flex: 0 0 34px; padding: 8px 2px; font-size: 16px; text-transform: none; }
+    .game-card .wishlist-button.wishlisted { color: #ff4d6d; }
+    .game-card .collection-btn { flex: 0 0 34px; padding: 8px 2px; font-size: 14px; }
+    .game-card .remove-collection-btn { flex: 0 0 34px; padding: 8px 2px; font-size: 14px; color: #ff6b6b; }
 
     /* List View */
     .game-list-info { display: none; }
@@ -193,6 +397,9 @@
       justify-content: space-between;
       padding: 8px 12px;
       gap: 10px;
+    }
+    .grid.list-view .game-card:hover {
+      transform: none;
     }
     .grid.list-view .game-list-info {
       display: flex;
@@ -231,14 +438,15 @@
       white-space: nowrap;
     }
     .grid.list-view .game-card .favorite-button,
+    .grid.list-view .game-card .wishlist-button,
     .grid.list-view .game-card .collection-btn,
     .grid.list-view .game-card .remove-collection-btn {
-      flex: 0 0 38px;
+      flex: 0 0 36px;
       padding: 6px;
-      font-size: 17px;
+      font-size: 16px;
     }
 
-    /* Statistics Dashboard */
+    /* Section Headers & Shared Panels */
     .section-header {
       display: flex;
       flex-wrap: wrap;
@@ -246,16 +454,23 @@
       justify-content: space-between;
       gap: 10px;
       margin: 0 0 16px;
+      background: var(--panel-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
     }
     .section-header h2 {
       margin: 0;
-      font-size: 21px;
+      font-size: 20px;
     }
     .section-subtitle {
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       margin: 4px 0 0;
     }
+
+    /* Statistics Dashboard */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -264,6 +479,7 @@
     }
     .stat-card {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 15px;
@@ -280,9 +496,7 @@
       font-size: 13px;
       font-weight: 600;
     }
-    .stat-card-icon {
-      font-size: 18px;
-    }
+    .stat-card-icon { font-size: 18px; }
     .stat-card-value {
       font-size: 22px;
       font-weight: 800;
@@ -305,6 +519,7 @@
       justify-content: space-between;
       gap: 10px;
       background: var(--button-bg);
+      color: var(--button-text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 12px;
@@ -330,9 +545,102 @@
       white-space: nowrap;
     }
 
+    /* Play History Calendar */
+    .history-layout {
+      display: grid;
+      grid-template-columns: minmax(290px, 1.3fr) minmax(260px, 1fr);
+      gap: 14px;
+      margin: 0 0 20px;
+    }
+    @media (max-width: 820px) {
+      .history-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .calendar-nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .calendar-nav button {
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+    .calendar-month-label {
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .calendar-weekdays, .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .calendar-weekdays {
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .cal-day {
+      min-height: 56px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--button-bg);
+      color: var(--button-text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .cal-day-num {
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .cal-day.is-today {
+      border-style: dashed;
+      border-color: var(--accent);
+    }
+    .cal-day.has-plays {
+      background: color-mix(in srgb, var(--accent) 22%, var(--button-bg));
+      border-color: var(--accent);
+    }
+    .cal-day.selected {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      background: color-mix(in srgb, var(--accent) 34%, var(--button-bg));
+    }
+    .cal-day-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* Player Profile Section */
     .profile-banner {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-top: 6px solid var(--profile-color);
       border-radius: 12px;
@@ -374,6 +682,7 @@
     }
     .profile-editor {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 18px;
@@ -382,9 +691,7 @@
       flex-direction: column;
       gap: 16px;
     }
-    .profile-editor.hidden {
-      display: none;
-    }
+    .profile-editor.hidden { display: none; }
     .form-group {
       display: flex;
       flex-direction: column;
@@ -437,13 +744,104 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .editor-actions button {
-      padding: 10px 16px;
+    .editor-actions button { padding: 10px 16px; }
+
+    /* Customisation Section */
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .custom-card {
+      background: var(--panel-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .custom-card h3 {
+      margin: 0;
+      font-size: 17px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .custom-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .custom-row-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .option-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .option-pill {
+      padding: 8px 12px;
+      font-size: 13px;
+      background: var(--button-bg);
+      color: var(--button-text);
+    }
+    .option-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .preset-tile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+    }
+    .preset-tile {
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preset-tile.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .color-input-control {
+      width: 44px;
+      height: 36px;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--button-bg);
+      cursor: pointer;
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
     }
 
     /* Custom Collections Section */
     .collection-creator {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
@@ -460,9 +858,7 @@
       min-width: 200px;
       max-width: 420px;
     }
-    .collection-create-row button {
-      padding: 10px 16px;
-    }
+    .collection-create-row button { padding: 10px 16px; }
     .suggestion-chips {
       display: flex;
       flex-wrap: wrap;
@@ -470,10 +866,7 @@
       gap: 6px;
       margin-top: 10px;
     }
-    .suggestion-chips span {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .suggestion-chips span { font-size: 12px; color: var(--muted); }
     .chip-btn {
       padding: 5px 10px;
       font-size: 12px;
@@ -487,6 +880,7 @@
     }
     .collection-card {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 15px;
@@ -495,12 +889,8 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .collection-card:hover {
-      border-color: var(--accent);
-    }
-    .collection-card-top {
-      cursor: pointer;
-    }
+    .collection-card:hover { border-color: var(--accent); }
+    .collection-card-top { cursor: pointer; }
     .collection-card-title {
       font-size: 17px;
       font-weight: 800;
@@ -529,6 +919,7 @@
     }
     .collection-detail-header {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 15px;
@@ -549,10 +940,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .collection-detail-actions button {
-      padding: 8px 12px;
-      font-size: 13px;
-    }
+    .collection-detail-actions button { padding: 8px 12px; font-size: 13px; }
     .collection-add-search {
       position: relative;
       max-width: 460px;
@@ -593,11 +981,10 @@
       padding: 16px;
       z-index: 1000;
     }
-    .modal-backdrop.hidden {
-      display: none;
-    }
+    .modal-backdrop.hidden { display: none; }
     .modal-box {
       background: var(--panel-bg);
+      color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
       width: 100%;
@@ -620,10 +1007,7 @@
       font-size: 17px;
       overflow-wrap: anywhere;
     }
-    .modal-close {
-      padding: 6px 11px;
-      font-size: 15px;
-    }
+    .modal-close { padding: 6px 11px; font-size: 15px; }
     .modal-collection-list {
       display: flex;
       flex-direction: column;
@@ -640,9 +1024,7 @@
       padding: 10px 12px;
       cursor: pointer;
     }
-    .modal-collection-item:hover {
-      background: var(--button-hover);
-    }
+    .modal-collection-item:hover { background: var(--button-hover); }
     .modal-collection-left {
       display: flex;
       align-items: center;
@@ -660,27 +1042,19 @@
       display: flex;
       gap: 8px;
     }
-    .modal-new-collection .text-input {
-      flex: 1;
-    }
-    .modal-new-collection button {
-      padding: 10px 14px;
-      white-space: nowrap;
-    }
+    .modal-new-collection .text-input { flex: 1; }
+    .modal-new-collection button { padding: 10px 14px; white-space: nowrap; }
 
     @media (max-width: 540px) {
       body { padding: 12px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }
       .grid.list-view .game-list-info {
         flex-wrap: wrap;
         gap: 4px 8px;
       }
-      .grid.list-view .game-card .play-button {
-        padding: 8px 10px;
-      }
-      .main-nav .nav-tab {
-        padding: 9px 11px;
-        font-size: 13px;
-      }
+      .grid.list-view .game-card .play-button { padding: 8px 10px; }
+      .main-nav .nav-tab { padding: 8px 10px; font-size: 12px; }
+      .cal-day { min-height: 48px; padding: 4px 2px; }
     }
   </style>
 </head>
@@ -697,9 +1071,12 @@
 
     <nav class="main-nav" aria-label="Main sections">
       <button type="button" class="nav-tab active" data-section="games">🎮 Games</button>
+      <button type="button" class="nav-tab" data-section="wishlist">❤️ Wishlist <span class="pill-count" id="nav-wishlist-count">0</span></button>
+      <button type="button" class="nav-tab" data-section="history">📅 Play History</button>
       <button type="button" class="nav-tab" data-section="collections">📁 Collections</button>
       <button type="button" class="nav-tab" data-section="statistics">📊 Statistics</button>
       <button type="button" class="nav-tab" data-section="profile">👤 Profile</button>
+      <button type="button" class="nav-tab" data-section="customise">🎨 Customisation</button>
     </nav>
   </header>
 
@@ -760,6 +1137,70 @@
 
     <div class="grid" id="app-grid"></div>
   </main>
+
+  <!-- GAME WISHLIST SECTION -->
+  <section id="section-wishlist" class="page-section hidden" aria-label="Game Wishlist">
+    <div class="section-header">
+      <div>
+        <h2>❤️ Game Wishlist (<span id="wishlist-total-count">0</span>)</h2>
+        <p class="section-subtitle">Games saved to play later. Click ❤️ on any game card to add or remove it.</p>
+      </div>
+      <button type="button" id="wishlist-random-btn" class="primary-btn">🎲 Play Random Wishlist Game</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="wishlist-search" class="text-input" placeholder="Search your wishlist...">
+      <label for="wishlist-sort">Sort:</label>
+      <select id="wishlist-sort">
+        <option value="saved-order">Recently Saved</option>
+        <option value="az">A–Z</option>
+        <option value="za">Z–A</option>
+        <option value="most-played">Most Played</option>
+        <option value="least-played">Least Played</option>
+      </select>
+    </div>
+
+    <div class="grid" id="wishlist-grid"></div>
+  </section>
+
+  <!-- PLAY HISTORY CALENDAR SECTION -->
+  <section id="section-history" class="page-section hidden" aria-label="Play History Calendar">
+    <div class="section-header">
+      <div>
+        <h2>📅 Play History Calendar</h2>
+        <p class="section-subtitle">Click any date on the calendar to see what you played that day.</p>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="history-summary-cards"></div>
+
+    <div class="history-layout">
+      <div class="feature-panel">
+        <div class="calendar-nav">
+          <span class="calendar-month-label" id="calendar-month-label">Month Year</span>
+          <div class="calendar-nav-btns">
+            <button type="button" id="prev-month-btn" aria-label="Previous month">◀ Prev</button>
+            <button type="button" id="today-month-btn">Today</button>
+            <button type="button" id="next-month-btn" aria-label="Next month">Next ▶</button>
+          </div>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="calendar-days" id="calendar-days-grid"></div>
+      </div>
+
+      <div class="feature-panel">
+        <h2 id="selected-date-heading">Games Played</h2>
+        <div class="recent-stats-list" id="selected-date-games"></div>
+      </div>
+    </div>
+
+    <div class="feature-panel">
+      <h2>🕒 Recently Played Games</h2>
+      <div class="recent-stats-list" id="history-recent-list"></div>
+    </div>
+  </section>
 
   <!-- GAMING STATISTICS SECTION -->
   <section id="section-statistics" class="page-section hidden" aria-label="Gaming Statistics">
@@ -822,6 +1263,176 @@
     </div>
 
     <div class="stats-grid" id="profile-stats-grid"></div>
+  </section>
+
+  <!-- CUSTOMISATION SECTION -->
+  <section id="section-customise" class="page-section hidden" aria-label="Launcher Customisation">
+    <div class="section-header">
+      <div>
+        <h2>🎨 Launcher Customisation</h2>
+        <p class="section-subtitle">Personalise backgrounds, game cards, animations, and colours. Changes save automatically.</p>
+      </div>
+      <button type="button" id="reset-customisation-btn" style="color:#ff6b6b;">↺ Reset to Default</button>
+    </div>
+
+    <div class="custom-grid">
+      <!-- BACKGROUNDS -->
+      <div class="custom-card">
+        <h3>🖼️ Backgrounds</h3>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Background Style</span>
+          <div class="option-pill-group" id="bg-mode-pills">
+            <button type="button" class="option-pill" data-bg-mode="theme">Theme Default</button>
+            <button type="button" class="option-pill" data-bg-mode="solid">Solid Colour</button>
+            <button type="button" class="option-pill" data-bg-mode="gradient">Gradient</button>
+            <button type="button" class="option-pill" data-bg-mode="gaming">Gaming Theme</button>
+            <button type="button" class="option-pill" data-bg-mode="image">Custom Image</button>
+          </div>
+        </div>
+
+        <div class="custom-row" id="bg-solid-panel">
+          <span class="custom-row-label">Solid Colour</span>
+          <div class="color-picker-row" id="solid-bg-swatches">
+            <input type="color" id="solid-bg-input" class="color-input-control" value="#121212" title="Pick custom solid background">
+          </div>
+        </div>
+
+        <div class="custom-row" id="bg-gradient-panel">
+          <span class="custom-row-label">Gradient Backgrounds</span>
+          <div class="preset-tile-grid" id="gradient-presets"></div>
+        </div>
+
+        <div class="custom-row" id="bg-gaming-panel">
+          <span class="custom-row-label">Built-in Gaming Backgrounds</span>
+          <div class="preset-tile-grid" id="gaming-bg-presets"></div>
+        </div>
+
+        <div class="custom-row" id="bg-image-panel">
+          <span class="custom-row-label">Upload Custom Background Image</span>
+          <div class="color-picker-row">
+            <input type="file" id="bg-image-upload" accept="image/*" style="max-width:250px; font-size:13px;">
+            <button type="button" id="clear-bg-image-btn" style="padding:8px 12px; font-size:13px;">Remove Image</button>
+          </div>
+          <small id="bg-image-status" style="color:var(--muted); font-size:12px;">Supports PNG, JPG, GIF, or WebP images.</small>
+        </div>
+      </div>
+
+      <!-- COLOURS & THEMES -->
+      <div class="custom-card">
+        <h3>🌈 Themes &amp; Colours</h3>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Base Colour Theme</span>
+          <div class="option-pill-group" id="custom-theme-pills">
+            <button type="button" class="option-pill" data-theme-pick="dark">Dark</button>
+            <button type="button" class="option-pill" data-theme-pick="light">Light</button>
+            <button type="button" class="option-pill" data-theme-pick="neon-blue">Neon Blue</button>
+            <button type="button" class="option-pill" data-theme-pick="purple">Purple</button>
+            <button type="button" class="option-pill" data-theme-pick="red">Red</button>
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Accent Colour</span>
+          <div class="color-picker-row" id="accent-color-swatches">
+            <button type="button" class="option-pill" id="accent-theme-default">Theme Default</button>
+            <input type="color" id="accent-color-input" class="color-input-control" value="#2878ff" title="Pick custom accent colour">
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Button Colour</span>
+          <div class="color-picker-row" id="button-color-swatches">
+            <button type="button" class="option-pill" id="button-theme-default">Theme Default</button>
+            <input type="color" id="button-color-input" class="color-input-control" value="#242424" title="Pick custom button colour">
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME CARDS -->
+      <div class="custom-card">
+        <h3>🃏 Game Cards</h3>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Card Corners</span>
+          <div class="option-pill-group" id="card-radius-pills">
+            <button type="button" class="option-pill" data-radius="0px">Square</button>
+            <button type="button" class="option-pill" data-radius="6px">Slight</button>
+            <button type="button" class="option-pill" data-radius="12px">Rounded</button>
+            <button type="button" class="option-pill" data-radius="20px">Extra Round</button>
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Card Size</span>
+          <div class="option-pill-group" id="card-size-pills">
+            <button type="button" class="option-pill" data-card-size="160px">Compact</button>
+            <button type="button" class="option-pill" data-card-size="195px">Medium</button>
+            <button type="button" class="option-pill" data-card-size="245px">Large</button>
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Thumbnail Height: <strong id="thumb-height-value">104px</strong></span>
+          <div class="range-row">
+            <input type="range" id="thumb-height-slider" min="72" max="176" step="4" value="104">
+          </div>
+          <div class="option-pill-group" id="thumb-size-pills">
+            <button type="button" class="option-pill" data-thumb-height="76">Small</button>
+            <button type="button" class="option-pill" data-thumb-height="104">Default</button>
+            <button type="button" class="option-pill" data-thumb-height="140">Large</button>
+            <button type="button" class="option-pill" data-thumb-height="172">XL</button>
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Card Shadows</span>
+          <div class="option-pill-group" id="card-shadow-pills">
+            <button type="button" class="option-pill" data-shadow="none">Off</button>
+            <button type="button" class="option-pill" data-shadow="soft">Soft</button>
+            <button type="button" class="option-pill" data-shadow="strong">Strong</button>
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Card Hover Lift Animation</span>
+          <div class="option-pill-group" id="card-hover-pills">
+            <button type="button" class="option-pill" data-card-hover="on">Enabled</button>
+            <button type="button" class="option-pill" data-card-hover="off">Disabled</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIMATIONS -->
+      <div class="custom-card">
+        <h3>✨ Animations</h3>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Master Animations</span>
+          <div class="option-pill-group" id="master-anim-pills">
+            <button type="button" class="option-pill" data-master-anim="on">Enabled</button>
+            <button type="button" class="option-pill" data-master-anim="off">Disabled</button>
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Smooth Hover Effects</span>
+          <div class="option-pill-group" id="smooth-hover-pills">
+            <button type="button" class="option-pill" data-smooth-hover="on">Enabled</button>
+            <button type="button" class="option-pill" data-smooth-hover="off">Disabled</button>
+          </div>
+        </div>
+
+        <div class="custom-row">
+          <span class="custom-row-label">Subtle Page Transitions</span>
+          <div class="option-pill-group" id="page-trans-pills">
+            <button type="button" class="option-pill" data-page-trans="on">Enabled</button>
+            <button type="button" class="option-pill" data-page-trans="off">Disabled</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- CUSTOM COLLECTIONS SECTION -->
@@ -1021,22 +1632,17 @@
         "temple-run-2.html", "the-impossible-quiz-2.html",
         "the-impossible-quiz.html", "they-are-coming.html", "Voidchat.html", "nitro-car.html", "tetris.html"
       ]
-
     };
 
-      
-
-function openWebsite(url) {
-    const newTab = window.open('about:blank', '_blank');
-
-    if (newTab && !newTab.closed) {
+    function openWebsite(url) {
+      const newTab = window.open('about:blank', '_blank');
+      if (newTab && !newTab.closed) {
         newTab.location.href = url;
-    } else {
+      } else {
         window.location.href = url;
+      }
     }
-}
 
-      
     const allGames = [];
     let addedIndex = 0;
     for (const [baseUrl, files] of Object.entries(repos)) {
@@ -1055,13 +1661,17 @@ function openWebsite(url) {
     const grid = document.getElementById('app-grid');
     const search = document.getElementById('search');
 
-    // Favourites, recently played, play counts, view mode, profile & collections are saved in this browser.
+    // Storage Keys
     const FAVORITES_KEY = 'homeClassroomFavorites';
+    const WISHLIST_KEY = 'homeClassroomWishlist';
     const RECENT_KEY = 'homeClassroomRecentlyPlayed';
     const PLAY_COUNTS_KEY = 'homeClassroomPlayCounts';
+    const HISTORY_KEY = 'homeClassroomPlayHistory';
     const VIEW_MODE_KEY = 'homeClassroomViewMode';
     const PROFILE_KEY = 'homeClassroomProfile';
     const COLLECTIONS_KEY = 'homeClassroomCollections';
+    const THEME_KEY = 'homeClassroomTheme';
+    const CUSTOMISATION_KEY = 'homeClassroomCustomisation';
 
     function loadSavedList(key) {
       try {
@@ -1082,13 +1692,40 @@ function openWebsite(url) {
     }
 
     let favorites = new Set(loadSavedList(FAVORITES_KEY));
+    let wishlist = new Set(loadSavedList(WISHLIST_KEY).filter(url => gameByUrl.has(url)));
     let recentlyPlayed = loadSavedList(RECENT_KEY).slice(0, 10);
     let playCounts = loadSavedObject(PLAY_COUNTS_KEY);
+    let playHistory = loadSavedObject(HISTORY_KEY);
     let currentView = 'all';
     let currentCategory = 'all';
     let currentSort = 'az';
     let currentViewMode = 'grid';
     let activeSection = 'games';
+
+    // Calendar state
+    const nowDate = new Date();
+    let calendarYear = nowDate.getFullYear();
+    let calendarMonth = nowDate.getMonth();
+    let selectedHistoryDate = getLocalDateKey(nowDate);
+
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatFriendlyDate(dateKey) {
+      const parts = dateKey.split('-').map(Number);
+      if (parts.length !== 3) return dateKey;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString(undefined, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
 
     // Profile state
     const AVATAR_EMOJIS = ['🎮', '🕹️', '👾', '🚀', '🦊', '🐉', '🤖', '👻', '🏆', '⚡', '🔥', '🐱', '🐼', '🦄', '🥷', '🧙‍♂️', '👑', '🎯', '🏎️', '🌟'];
@@ -1108,11 +1745,7 @@ function openWebsite(url) {
     let draftColor = playerProfile.color;
 
     function saveProfile() {
-      try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(playerProfile));
-      } catch (error) {
-        console.warn('Could not save profile in this browser.', error);
-      }
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(playerProfile)); } catch (error) {}
     }
 
     // Collections state
@@ -1132,11 +1765,222 @@ function openWebsite(url) {
     let modalTargetGameUrl = null;
 
     function saveCollections() {
-      try {
-        localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
-      } catch (error) {
-        console.warn('Could not save collections in this browser.', error);
+      try { localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections)); } catch (error) {}
+    }
+
+    function saveWishlist() {
+      try { localStorage.setItem(WISHLIST_KEY, JSON.stringify([...wishlist])); } catch (error) {}
+    }
+
+    function savePlayHistory() {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(playHistory)); } catch (error) {}
+    }
+
+    // Customisation Presets & Defaults
+    const GRADIENT_PRESETS = [
+      { id: 'ocean', name: 'Midnight Ocean', css: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0e7490 100%)' },
+      { id: 'sunset', name: 'Sunset Blaze', css: 'linear-gradient(135deg, #2a0815 0%, #7c2d12 52%, #b45309 100%)' },
+      { id: 'cyber', name: 'Cyber Neon', css: 'linear-gradient(135deg, #090d16 0%, #3b0764 52%, #0284c7 100%)' },
+      { id: 'forest', name: 'Emerald Forest', css: 'linear-gradient(135deg, #061812 0%, #14532d 55%, #0f766e 100%)' },
+      { id: 'royal', name: 'Royal Amethyst', css: 'linear-gradient(135deg, #170b29 0%, #4c1d95 55%, #86198f 100%)' },
+      { id: 'space', name: 'Deep Space', css: 'linear-gradient(135deg, #020617 0%, #1e1b4b 55%, #312e81 100%)' }
+    ];
+
+    const GAMING_BG_PRESETS = [
+      {
+        id: 'cyber-grid',
+        name: 'Cyber Grid',
+        bgColor: '#070b19',
+        bgImage: 'linear-gradient(rgba(0, 170, 255, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 170, 255, 0.14) 1px, transparent 1px), radial-gradient(circle at top, #102a56 0%, #070b19 75%)',
+        bgSize: '36px 36px, 36px 36px, cover',
+        preview: 'linear-gradient(rgba(0, 170, 255, 0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 170, 255, 0.25) 1px, transparent 1px), #070b19'
+      },
+      {
+        id: 'pixel-matrix',
+        name: 'Arcade Pixels',
+        bgColor: '#0e0e18',
+        bgImage: 'radial-gradient(rgba(166, 77, 255, 0.28) 2px, transparent 2px), radial-gradient(rgba(40, 120, 255, 0.2) 2px, #0e0e18 2px)',
+        bgSize: '28px 28px',
+        preview: 'radial-gradient(rgba(166, 77, 255, 0.45) 2px, #0e0e18 2px)'
+      },
+      {
+        id: 'hex-arena',
+        name: 'Arena Mesh',
+        bgColor: '#0d1512',
+        bgImage: 'repeating-linear-gradient(60deg, rgba(34, 197, 94, 0.08) 0, rgba(34, 197, 94, 0.08) 1px, transparent 1px, transparent 22px), repeating-linear-gradient(-60deg, rgba(34, 197, 94, 0.08) 0, rgba(34, 197, 94, 0.08) 1px, transparent 1px, transparent 22px), radial-gradient(circle at center, #132a20 0%, #0a110e 100%)',
+        bgSize: 'auto, auto, cover',
+        preview: 'linear-gradient(135deg, #132a20, #0a110e)'
+      },
+      {
+        id: 'starfield',
+        name: 'Starfield',
+        bgColor: '#050711',
+        bgImage: 'radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, transparent), radial-gradient(1.5px 1.5px at 90px 70px, #93c5fd, transparent), radial-gradient(2px 2px at 150px 120px, #e9d5ff, transparent), radial-gradient(circle at 80% 20%, #1e1b4b 0%, #050711 70%)',
+        bgSize: '180px 180px, 180px 180px, 180px 180px, cover',
+        preview: 'radial-gradient(circle at 75% 25%, #312e81, #050711)'
+      },
+      {
+        id: 'crimson-boss',
+        name: 'Boss Battle',
+        bgColor: '#160709',
+        bgImage: 'repeating-linear-gradient(45deg, rgba(227, 59, 59, 0.07) 0px, rgba(227, 59, 59, 0.07) 10px, transparent 10px, transparent 20px), radial-gradient(circle at top right, #3b0d14 0%, #140608 75%)',
+        bgSize: 'auto, cover',
+        preview: 'linear-gradient(135deg, #450a0a, #160709)'
       }
+    ];
+
+    const SOLID_BG_COLORS = ['#121212', '#0f172a', '#1e1b4b', '#1f1024', '#230c0e', '#0c1f17', '#e2e8f0', '#f8fafc'];
+    const ACCENT_SWATCHES = ['#2878ff', '#00aaff', '#9333ea', '#e33b3b', '#16a34a', '#f59e0b', '#ec4899', '#06b6d4'];
+    const BUTTON_SWATCHES = ['#242424', '#1e293b', '#172554', '#3b0764', '#450a0a', '#14532d', '#ffffff', '#e2e8f0'];
+
+    const DEFAULT_CUSTOMISATION = {
+      bgMode: 'theme',
+      solidColor: '#121212',
+      gradientId: 'ocean',
+      gamingBgId: 'cyber-grid',
+      customImage: '',
+      accentColor: '',
+      buttonColor: '',
+      cardRadius: '9px',
+      cardSize: '195px',
+      thumbHeight: 104,
+      cardShadow: 'none',
+      cardHover: 'on',
+      masterAnim: 'on',
+      smoothHover: 'on',
+      pageTrans: 'on'
+    };
+
+    function loadCustomisation() {
+      const saved = loadSavedObject(CUSTOMISATION_KEY);
+      return {
+        ...DEFAULT_CUSTOMISATION,
+        ...saved,
+        thumbHeight: Number(saved.thumbHeight) >= 72 && Number(saved.thumbHeight) <= 176 ? Number(saved.thumbHeight) : 104
+      };
+    }
+
+    let customSettings = loadCustomisation();
+
+    function saveCustomisation() {
+      try {
+        localStorage.setItem(CUSTOMISATION_KEY, JSON.stringify(customSettings));
+        return true;
+      } catch (error) {
+        console.warn('Could not save customisation in this browser.', error);
+        return false;
+      }
+    }
+
+    function getContrastTextColor(hex) {
+      if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return '#ffffff';
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+      return brightness >= 145 ? '#0f172a' : '#ffffff';
+    }
+
+    function adjustHexBrightness(hex, delta) {
+      if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return '#383838';
+      const clamp = v => Math.max(0, Math.min(255, v));
+      const r = clamp(parseInt(hex.slice(1, 3), 16) + delta);
+      const g = clamp(parseInt(hex.slice(3, 5), 16) + delta);
+      const b = clamp(parseInt(hex.slice(5, 7), 16) + delta);
+      return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyCustomisation() {
+      const root = document.documentElement;
+      const body = document.body;
+
+      // 1. Backgrounds
+      if (customSettings.bgMode === 'solid') {
+        root.style.setProperty('--page-bg', customSettings.solidColor);
+        root.style.setProperty('--page-bg-image', 'none');
+        root.style.setProperty('--page-bg-size', 'auto');
+        root.style.setProperty('--page-bg-attachment', 'scroll');
+        root.style.setProperty('--page-text', getContrastTextColor(customSettings.solidColor));
+      } else if (customSettings.bgMode === 'gradient') {
+        const grad = GRADIENT_PRESETS.find(g => g.id === customSettings.gradientId) || GRADIENT_PRESETS[0];
+        root.style.setProperty('--page-bg', '#0f172a');
+        root.style.setProperty('--page-bg-image', grad.css);
+        root.style.setProperty('--page-bg-size', 'cover');
+        root.style.setProperty('--page-bg-attachment', 'fixed');
+        root.style.setProperty('--page-text', '#ffffff');
+      } else if (customSettings.bgMode === 'gaming') {
+        const gb = GAMING_BG_PRESETS.find(g => g.id === customSettings.gamingBgId) || GAMING_BG_PRESETS[0];
+        root.style.setProperty('--page-bg', gb.bgColor);
+        root.style.setProperty('--page-bg-image', gb.bgImage);
+        root.style.setProperty('--page-bg-size', gb.bgSize);
+        root.style.setProperty('--page-bg-attachment', 'fixed');
+        root.style.setProperty('--page-text', '#ffffff');
+      } else if (customSettings.bgMode === 'image' && customSettings.customImage) {
+        root.style.setProperty('--page-bg', '#121212');
+        root.style.setProperty('--page-bg-image', `linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.38)), url("${customSettings.customImage}")`);
+        root.style.setProperty('--page-bg-size', 'cover');
+        root.style.setProperty('--page-bg-attachment', 'fixed');
+        root.style.setProperty('--page-text', '#ffffff');
+      } else {
+        root.style.removeProperty('--page-bg');
+        root.style.removeProperty('--page-bg-image');
+        root.style.removeProperty('--page-bg-size');
+        root.style.removeProperty('--page-bg-attachment');
+        root.style.removeProperty('--page-text');
+      }
+
+      // 2. Accent & Button Colours
+      if (customSettings.accentColor) {
+        root.style.setProperty('--accent', customSettings.accentColor);
+        root.style.setProperty('--accent-text', getContrastTextColor(customSettings.accentColor));
+      } else {
+        root.style.removeProperty('--accent');
+        root.style.removeProperty('--accent-text');
+      }
+
+      if (customSettings.buttonColor) {
+        const btnText = getContrastTextColor(customSettings.buttonColor);
+        const btnHover = btnText === '#ffffff'
+          ? adjustHexBrightness(customSettings.buttonColor, 22)
+          : adjustHexBrightness(customSettings.buttonColor, -20);
+        root.style.setProperty('--button-bg', customSettings.buttonColor);
+        root.style.setProperty('--button-hover', btnHover);
+        root.style.setProperty('--button-text', btnText);
+      } else {
+        root.style.removeProperty('--button-bg');
+        root.style.removeProperty('--button-hover');
+        root.style.removeProperty('--button-text');
+      }
+
+      // 3. Game Cards
+      root.style.setProperty('--card-radius', customSettings.cardRadius);
+      root.style.setProperty('--card-min-width', customSettings.cardSize);
+      root.style.setProperty('--thumb-height', `${customSettings.thumbHeight}px`);
+
+      if (customSettings.cardShadow === 'soft') {
+        root.style.setProperty('--card-shadow', '0 4px 12px rgba(0, 0, 0, 0.25)');
+      } else if (customSettings.cardShadow === 'strong') {
+        root.style.setProperty('--card-shadow', '0 8px 24px rgba(0, 0, 0, 0.52)');
+      } else {
+        root.style.setProperty('--card-shadow', 'none');
+      }
+
+      // 4. Animations
+      const masterOn = customSettings.masterAnim === 'on';
+      body.classList.toggle('no-animations', !masterOn);
+
+      if (masterOn && customSettings.cardHover === 'on') {
+        root.style.setProperty('--card-hover-transform', 'translateY(-3px)');
+        root.style.setProperty('--card-hover-shadow', '0 6px 16px rgba(0, 0, 0, 0.35)');
+      } else {
+        root.style.setProperty('--card-hover-transform', 'none');
+        root.style.setProperty('--card-hover-shadow', 'var(--card-shadow)');
+      }
+
+      root.style.setProperty('--hover-duration', (masterOn && customSettings.smoothHover === 'on') ? '0.18s' : '0s');
+      root.style.setProperty('--page-transition-duration', (masterOn && customSettings.pageTrans === 'on') ? '0.22s' : '0s');
+
+      syncCustomisationUI();
     }
 
     const categoryButtons = [...document.querySelectorAll('[data-category]')];
@@ -1144,7 +1988,6 @@ function openWebsite(url) {
     const sortSelect = document.getElementById('sort-select');
     const viewToggle = document.getElementById('view-toggle');
     const themeSelect = document.getElementById('theme-select');
-    const THEME_KEY = 'homeClassroomTheme';
 
     let randomOrderMap = new Map();
     function shuffleRandomOrder() {
@@ -1157,17 +2000,14 @@ function openWebsite(url) {
     }
 
     function savePlayCounts() {
-      try {
-        localStorage.setItem(PLAY_COUNTS_KEY, JSON.stringify(playCounts));
-      } catch (error) {
-        console.warn('Could not save play counts in this browser.', error);
-      }
+      try { localStorage.setItem(PLAY_COUNTS_KEY, JSON.stringify(playCounts)); } catch (error) {}
     }
 
     function applyViewMode(mode) {
       const selected = mode === 'list' ? 'list' : 'grid';
       currentViewMode = selected;
       grid.classList.toggle('list-view', selected === 'list');
+      document.getElementById('wishlist-grid').classList.toggle('list-view', selected === 'list');
       viewToggle.textContent = selected === 'list' ? '☰ List View' : '⊞ Grid View';
       try { localStorage.setItem(VIEW_MODE_KEY, selected); } catch (error) {}
     }
@@ -1178,6 +2018,7 @@ function openWebsite(url) {
       document.body.dataset.theme = selected;
       themeSelect.value = selected;
       try { localStorage.setItem(THEME_KEY, selected); } catch (error) {}
+      syncCustomisationUI();
     }
 
     function getGameCategories(game) {
@@ -1214,19 +2055,11 @@ function openWebsite(url) {
     const favoriteCount = document.getElementById('favorite-count');
 
     function saveFavorites() {
-      try {
-        localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
-      } catch (error) {
-        console.warn('Could not save favourites in this browser.', error);
-      }
+      try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); } catch (error) {}
     }
 
     function saveRecentlyPlayed() {
-      try {
-        localStorage.setItem(RECENT_KEY, JSON.stringify(recentlyPlayed));
-      } catch (error) {
-        console.warn('Could not save recently played games in this browser.', error);
-      }
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentlyPlayed)); } catch (error) {}
     }
 
     function updateFilterButtons() {
@@ -1234,37 +2067,37 @@ function openWebsite(url) {
       favoritesButton.classList.toggle('active', currentView === 'favorites');
       recentButton.classList.toggle('active', currentView === 'recent');
       favoriteCount.textContent = favorites.size;
+      document.getElementById('nav-wishlist-count').textContent = wishlist.size;
+      document.getElementById('wishlist-total-count').textContent = wishlist.size;
     }
 
     function getVisibleGames() {
       if (currentView === 'favorites') {
         return allGames.filter(game => favorites.has(game.url));
       }
-
       if (currentView === 'recent') {
         return recentlyPlayed
           .map(url => gameByUrl.get(url))
           .filter(Boolean);
       }
-
       return allGames;
     }
 
-    function sortGames(list) {
+    function sortGames(list, sortMode = currentSort) {
       const sorted = [...list];
-      if (currentSort === 'za') {
+      if (sortMode === 'za') {
         return sorted.sort((a, b) => b.name.localeCompare(a.name));
       }
-      if (currentSort === 'most-played') {
+      if (sortMode === 'most-played') {
         return sorted.sort((a, b) => (getPlayCount(b) - getPlayCount(a)) || a.name.localeCompare(b.name));
       }
-      if (currentSort === 'least-played') {
+      if (sortMode === 'least-played') {
         return sorted.sort((a, b) => (getPlayCount(a) - getPlayCount(b)) || a.name.localeCompare(b.name));
       }
-      if (currentSort === 'recently-added') {
+      if (sortMode === 'recently-added') {
         return sorted.sort((a, b) => b.addedIndex - a.addedIndex);
       }
-      if (currentSort === 'random') {
+      if (sortMode === 'random') {
         return sorted.sort((a, b) => (randomOrderMap.get(a.url) || 0) - (randomOrderMap.get(b.url) || 0));
       }
       return sorted.sort((a, b) => a.name.localeCompare(b.name));
@@ -1373,6 +2206,50 @@ function openWebsite(url) {
       return card;
     }
 
+    function renderRecentGamesList(containerEl) {
+      containerEl.innerHTML = '';
+      const recentGames = recentlyPlayed.map(url => gameByUrl.get(url)).filter(Boolean);
+
+      if (recentGames.length === 0) {
+        const empty = document.createElement('span');
+        empty.style.color = 'var(--muted)';
+        empty.textContent = 'No games played yet. Launch any game to see your history here.';
+        containerEl.appendChild(empty);
+        return;
+      }
+
+      recentGames.forEach(game => {
+        const row = document.createElement('div');
+        row.className = 'recent-stat-row';
+
+        const left = document.createElement('div');
+        left.className = 'recent-stat-left';
+
+        const icon = document.createElement('span');
+        icon.textContent = getGameEmoji(game);
+        icon.style.fontSize = '20px';
+
+        const title = document.createElement('span');
+        title.className = 'recent-stat-title';
+        title.textContent = game.name;
+
+        const count = getPlayCount(game);
+        const meta = document.createElement('span');
+        meta.className = 'recent-stat-meta';
+        meta.textContent = `${getGameCategoryLabel(game)} • ${count} play${count === 1 ? '' : 's'}`;
+
+        left.append(icon, title, meta);
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.textContent = '▶ Play';
+        playBtn.addEventListener('click', () => launchGame(game));
+
+        row.append(left, playBtn);
+        containerEl.appendChild(row);
+      });
+    }
+
     function updateStatisticsSection() {
       const stats = computeGamingStats();
       const cardsGrid = document.getElementById('stats-cards-grid');
@@ -1424,54 +2301,194 @@ function openWebsite(url) {
           stats.mostPlayedCategory ? `${stats.mostPlayedCategoryCount} category launch${stats.mostPlayedCategoryCount === 1 ? '' : 'es'}` : 'Play games to see top genre'
         ),
         createStatCard(
-          'Custom Collections',
-          '📁',
-          String(collections.length),
-          `${favorites.size} favourited game${favorites.size === 1 ? '' : 's'}`
+          'Wishlist & Collections',
+          '❤️',
+          `${wishlist.size} / ${collections.length}`,
+          `${wishlist.size} wishlisted • ${collections.length} collection${collections.length === 1 ? '' : 's'}`
         )
       );
 
-      const recentList = document.getElementById('stats-recent-list');
-      recentList.innerHTML = '';
-      const recentGames = recentlyPlayed.map(url => gameByUrl.get(url)).filter(Boolean);
+      renderRecentGamesList(document.getElementById('stats-recent-list'));
+    }
 
-      if (recentGames.length === 0) {
+    // Play History Calendar Logic
+    function getActiveHistoryDates() {
+      return Object.keys(playHistory).filter(k => Array.isArray(playHistory[k]) && playHistory[k].length > 0);
+    }
+
+    function renderPlayHistorySection() {
+      const activeDates = getActiveHistoryDates();
+      const monthPrefix = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`;
+      const activeInMonth = activeDates.filter(d => d.startsWith(monthPrefix)).length;
+      const selectedEntries = Array.isArray(playHistory[selectedHistoryDate]) ? playHistory[selectedHistoryDate] : [];
+      const uniqueSelectedCount = new Set(selectedEntries.map(e => e.url)).size;
+
+      const summaryGrid = document.getElementById('history-summary-cards');
+      summaryGrid.innerHTML = '';
+      summaryGrid.append(
+        createStatCard(
+          'Active Gaming Days',
+          '🔥',
+          String(activeDates.length),
+          'Total days with at least 1 game played'
+        ),
+        createStatCard(
+          'Active Days This Month',
+          '📅',
+          String(activeInMonth),
+          new Date(calendarYear, calendarMonth, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+        ),
+        createStatCard(
+          'Selected Day Activity',
+          '🎯',
+          `${uniqueSelectedCount} game${uniqueSelectedCount === 1 ? '' : 's'}`,
+          `${selectedEntries.length} total launch${selectedEntries.length === 1 ? '' : 'es'} on selected date`
+        )
+      );
+
+      // Calendar Grid
+      const monthDate = new Date(calendarYear, calendarMonth, 1);
+      document.getElementById('calendar-month-label').textContent = monthDate.toLocaleDateString(undefined, {
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const daysGrid = document.getElementById('calendar-days-grid');
+      daysGrid.innerHTML = '';
+
+      const firstWeekdayMondayBased = (monthDate.getDay() + 6) % 7;
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const todayKey = getLocalDateKey();
+
+      for (let i = 0; i < firstWeekdayMondayBased; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-day empty';
+        daysGrid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const entries = Array.isArray(playHistory[dateKey]) ? playHistory[dateKey] : [];
+        const uniqueGamesDay = new Set(entries.map(e => e.url)).size;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        if (dateKey === todayKey) btn.classList.add('is-today');
+        if (entries.length > 0) btn.classList.add('has-plays');
+        if (dateKey === selectedHistoryDate) btn.classList.add('selected');
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'cal-day-num';
+        numSpan.textContent = String(day);
+        btn.appendChild(numSpan);
+
+        if (entries.length > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'cal-day-badge';
+          badge.textContent = `${uniqueGamesDay} game${uniqueGamesDay === 1 ? '' : 's'}`;
+          btn.title = `${formatFriendlyDate(dateKey)}: ${uniqueGamesDay} game(s), ${entries.length} launch(es)`;
+          btn.appendChild(badge);
+        } else {
+          btn.title = `${formatFriendlyDate(dateKey)}: No games played`;
+        }
+
+        btn.addEventListener('click', () => {
+          selectedHistoryDate = dateKey;
+          renderPlayHistorySection();
+        });
+
+        daysGrid.appendChild(btn);
+      }
+
+      // Selected Date Games List
+      document.getElementById('selected-date-heading').textContent = `Games Played on ${formatFriendlyDate(selectedHistoryDate)}`;
+      const selectedList = document.getElementById('selected-date-games');
+      selectedList.innerHTML = '';
+
+      if (selectedEntries.length === 0) {
         const empty = document.createElement('span');
         empty.style.color = 'var(--muted)';
-        empty.textContent = 'No games played yet. Launch any game to see your history here.';
-        recentList.appendChild(empty);
+        empty.textContent = 'No games played on this date.';
+        selectedList.appendChild(empty);
+      } else {
+        const grouped = new Map();
+        selectedEntries.forEach(entry => {
+          if (!grouped.has(entry.url)) {
+            grouped.set(entry.url, { count: 0, lastTime: entry.time || '' });
+          }
+          const rec = grouped.get(entry.url);
+          rec.count += 1;
+          if (entry.time) rec.lastTime = entry.time;
+        });
+
+        grouped.forEach((info, url) => {
+          const game = gameByUrl.get(url);
+          if (!game) return;
+
+          const row = document.createElement('div');
+          row.className = 'recent-stat-row';
+
+          const left = document.createElement('div');
+          left.className = 'recent-stat-left';
+
+          const icon = document.createElement('span');
+          icon.textContent = getGameEmoji(game);
+          icon.style.fontSize = '20px';
+
+          const title = document.createElement('span');
+          title.className = 'recent-stat-title';
+          title.textContent = game.name;
+
+          const meta = document.createElement('span');
+          meta.className = 'recent-stat-meta';
+          meta.textContent = `${info.count} play${info.count === 1 ? '' : 's'}${info.lastTime ? ` • Last at ${info.lastTime}` : ''}`;
+
+          left.append(icon, title, meta);
+
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.textContent = '▶ Play';
+          playBtn.addEventListener('click', () => launchGame(game));
+
+          row.append(left, playBtn);
+          selectedList.appendChild(row);
+        });
+      }
+
+      renderRecentGamesList(document.getElementById('history-recent-list'));
+    }
+
+    // Wishlist Section Logic
+    function renderWishlistSection() {
+      updateFilterButtons();
+      const wishlistGrid = document.getElementById('wishlist-grid');
+      const query = document.getElementById('wishlist-search').value.trim().toLowerCase();
+      const sortMode = document.getElementById('wishlist-sort').value;
+
+      const savedUrls = [...wishlist];
+      let items = savedUrls.map(url => gameByUrl.get(url)).filter(Boolean);
+
+      if (query) {
+        items = items.filter(g => g.name.toLowerCase().includes(query));
+      }
+
+      if (sortMode === 'saved-order') {
+        items = items.reverse();
+      } else {
+        items = sortGames(items, sortMode);
+      }
+
+      wishlistGrid.innerHTML = '';
+      if (items.length === 0) {
+        wishlistGrid.textContent = wishlist.size === 0
+          ? 'Your wishlist is empty. Click the ♡ button on any game card to save it for later!'
+          : 'No wishlist games match your search.';
         return;
       }
 
-      recentGames.forEach(game => {
-        const row = document.createElement('div');
-        row.className = 'recent-stat-row';
-
-        const left = document.createElement('div');
-        left.className = 'recent-stat-left';
-
-        const icon = document.createElement('span');
-        icon.textContent = getGameEmoji(game);
-        icon.style.fontSize = '20px';
-
-        const title = document.createElement('span');
-        title.className = 'recent-stat-title';
-        title.textContent = game.name;
-
-        const count = getPlayCount(game);
-        const meta = document.createElement('span');
-        meta.className = 'recent-stat-meta';
-        meta.textContent = `${getGameCategoryLabel(game)} • ${count} play${count === 1 ? '' : 's'}`;
-
-        left.append(icon, title, meta);
-
-        const playBtn = document.createElement('button');
-        playBtn.type = 'button';
-        playBtn.textContent = '▶ Play';
-        playBtn.addEventListener('click', () => launchGame(game));
-
-        row.append(left, playBtn);
-        recentList.appendChild(row);
+      items.forEach(game => {
+        wishlistGrid.appendChild(buildGameCard(game));
       });
     }
 
@@ -1479,17 +2496,14 @@ function openWebsite(url) {
       const stats = computeGamingStats();
       document.documentElement.style.setProperty('--profile-color', playerProfile.color);
 
-      // Header badge
       document.getElementById('header-avatar').textContent = playerProfile.avatar;
       document.getElementById('header-username').textContent = playerProfile.username;
       document.getElementById('header-meta').textContent = `${stats.totalGamesPlayed} game${stats.totalGamesPlayed === 1 ? '' : 's'} played • ${stats.totalLaunches} launch${stats.totalLaunches === 1 ? '' : 'es'}`;
 
-      // Profile section banner
       document.getElementById('profile-avatar-display').textContent = playerProfile.avatar;
       document.getElementById('profile-username-display').textContent = playerProfile.username;
-      document.getElementById('profile-tagline').textContent = `${stats.totalGamesPlayed} different games played • ${stats.favoriteCount} favourite${stats.favoriteCount === 1 ? '' : 's'} • ${collections.length} collection${collections.length === 1 ? '' : 's'}`;
+      document.getElementById('profile-tagline').textContent = `${stats.totalGamesPlayed} different games played • ${stats.favoriteCount} favourite${stats.favoriteCount === 1 ? '' : 's'} • ${wishlist.size} wishlisted`;
 
-      // Profile stats cards
       const profileStatsGrid = document.getElementById('profile-stats-grid');
       profileStatsGrid.innerHTML = '';
       profileStatsGrid.append(
@@ -1512,10 +2526,10 @@ function openWebsite(url) {
           stats.mostPlayedGame ? `${stats.mostPlayedCount} launch${stats.mostPlayedCount === 1 ? '' : 'es'}` : 'No plays recorded yet'
         ),
         createStatCard(
-          'Favourite Category',
-          '📂',
-          stats.mostPlayedCategory || 'None yet',
-          stats.mostPlayedCategory ? `${stats.mostPlayedCategoryCount} launch${stats.mostPlayedCategoryCount === 1 ? '' : 'es'}` : 'Play games to discover'
+          'Active Gaming Days',
+          '📅',
+          String(getActiveHistoryDates().length),
+          `${wishlist.size} game${wishlist.size === 1 ? '' : 's'} in wishlist`
         )
       );
     }
@@ -1597,14 +2611,25 @@ function openWebsite(url) {
       playCounts[game.url] = getPlayCount(game) + 1;
       savePlayCounts();
 
+      const todayKey = getLocalDateKey();
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (!Array.isArray(playHistory[todayKey])) {
+        playHistory[todayKey] = [];
+      }
+      playHistory[todayKey].push({ url: game.url, time: nowTime });
+      savePlayHistory();
+
       recentlyPlayed = [
         game.url,
         ...recentlyPlayed.filter(url => url !== game.url)
       ].slice(0, 10);
       saveRecentlyPlayed();
+
       updateDashboard();
       updateStatisticsSection();
       updateProfileUI();
+      if (activeSection === 'history') renderPlayHistorySection();
+      if (activeSection === 'wishlist') renderWishlistSection();
 
       if (currentSort === 'most-played' || currentSort === 'least-played' || currentView === 'recent') {
         filterApps();
@@ -1759,6 +2784,26 @@ function openWebsite(url) {
         else favorites.add(game.url);
         saveFavorites();
         filterApps();
+        renderWishlistSection();
+        updateStatisticsSection();
+        updateProfileUI();
+        if (openCollectionId) renderOpenCollection();
+      });
+
+      const wishlistBtn = document.createElement('button');
+      wishlistBtn.type = 'button';
+      wishlistBtn.className = 'wishlist-button';
+      const isWishlisted = wishlist.has(game.url);
+      if (isWishlisted) wishlistBtn.classList.add('wishlisted');
+      wishlistBtn.textContent = isWishlisted ? '❤️' : '♡';
+      wishlistBtn.title = isWishlisted ? 'Remove from wishlist' : 'Add to wishlist';
+      wishlistBtn.setAttribute('aria-label', wishlistBtn.title);
+      wishlistBtn.addEventListener('click', () => {
+        if (wishlist.has(game.url)) wishlist.delete(game.url);
+        else wishlist.add(game.url);
+        saveWishlist();
+        filterApps();
+        renderWishlistSection();
         updateStatisticsSection();
         updateProfileUI();
         if (openCollectionId) renderOpenCollection();
@@ -1773,7 +2818,7 @@ function openWebsite(url) {
       collectionBtn.setAttribute('aria-label', 'Add or remove from collections');
       collectionBtn.addEventListener('click', () => openCollectionModal(game));
 
-      actions.append(btn, favoriteBtn, collectionBtn);
+      actions.append(btn, favoriteBtn, wishlistBtn, collectionBtn);
 
       if (typeof options.onRemoveFromCollection === 'function') {
         const removeBtn = document.createElement('button');
@@ -1817,6 +2862,327 @@ function openWebsite(url) {
       );
       renderButtons(sortGames(visibleGames));
       updateCategoryButtons();
+    }
+
+    // Customisation UI Setup & Sync
+    function initCustomisationUI() {
+      // Solid background swatches
+      const solidContainer = document.getElementById('solid-bg-swatches');
+      const solidInput = document.getElementById('solid-bg-input');
+      SOLID_BG_COLORS.forEach(hex => {
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.className = 'color-swatch';
+        swatch.style.background = hex;
+        swatch.title = hex;
+        swatch.addEventListener('click', () => {
+          customSettings.bgMode = 'solid';
+          customSettings.solidColor = hex;
+          saveCustomisation();
+          applyCustomisation();
+        });
+        solidContainer.insertBefore(swatch, solidInput);
+      });
+
+      solidInput.addEventListener('input', () => {
+        customSettings.bgMode = 'solid';
+        customSettings.solidColor = solidInput.value;
+        saveCustomisation();
+        applyCustomisation();
+      });
+
+      // Gradient presets
+      const gradContainer = document.getElementById('gradient-presets');
+      GRADIENT_PRESETS.forEach(grad => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'preset-tile';
+        tile.dataset.gradId = grad.id;
+        tile.style.background = grad.css;
+        tile.textContent = grad.name;
+        tile.addEventListener('click', () => {
+          customSettings.bgMode = 'gradient';
+          customSettings.gradientId = grad.id;
+          saveCustomisation();
+          applyCustomisation();
+        });
+        gradContainer.appendChild(tile);
+      });
+
+      // Gaming background presets
+      const gamingContainer = document.getElementById('gaming-bg-presets');
+      GAMING_BG_PRESETS.forEach(gb => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'preset-tile';
+        tile.dataset.gamingId = gb.id;
+        tile.style.background = gb.preview;
+        tile.textContent = gb.name;
+        tile.addEventListener('click', () => {
+          customSettings.bgMode = 'gaming';
+          customSettings.gamingBgId = gb.id;
+          saveCustomisation();
+          applyCustomisation();
+        });
+        gamingContainer.appendChild(tile);
+      });
+
+      // Background mode pills
+      document.querySelectorAll('[data-bg-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.bgMode = btn.dataset.bgMode;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+
+      // Custom image upload
+      const imgInput = document.getElementById('bg-image-upload');
+      const imgStatus = document.getElementById('bg-image-status');
+      imgInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+            customSettings.customImage = dataUrl;
+            customSettings.bgMode = 'image';
+            const savedOk = saveCustomisation();
+            applyCustomisation();
+            imgStatus.textContent = savedOk
+              ? `Loaded "${file.name}" (${w}×${h}).`
+              : `Applied "${file.name}" for this session (image too large for browser storage).`;
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('clear-bg-image-btn').addEventListener('click', () => {
+        customSettings.customImage = '';
+        if (customSettings.bgMode === 'image') customSettings.bgMode = 'theme';
+        imgInput.value = '';
+        imgStatus.textContent = 'Custom background image removed.';
+        saveCustomisation();
+        applyCustomisation();
+      });
+
+      // Theme buttons in Customisation
+      document.querySelectorAll('[data-theme-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.themePick);
+        });
+      });
+
+      // Accent colour swatches
+      const accentContainer = document.getElementById('accent-color-swatches');
+      const accentInput = document.getElementById('accent-color-input');
+      ACCENT_SWATCHES.forEach(hex => {
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.className = 'color-swatch';
+        swatch.style.background = hex;
+        swatch.title = hex;
+        swatch.addEventListener('click', () => {
+          customSettings.accentColor = hex;
+          saveCustomisation();
+          applyCustomisation();
+        });
+        accentContainer.insertBefore(swatch, accentInput);
+      });
+      document.getElementById('accent-theme-default').addEventListener('click', () => {
+        customSettings.accentColor = '';
+        saveCustomisation();
+        applyCustomisation();
+      });
+      accentInput.addEventListener('input', () => {
+        customSettings.accentColor = accentInput.value;
+        saveCustomisation();
+        applyCustomisation();
+      });
+
+      // Button colour swatches
+      const btnContainer = document.getElementById('button-color-swatches');
+      const btnInput = document.getElementById('button-color-input');
+      BUTTON_SWATCHES.forEach(hex => {
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.className = 'color-swatch';
+        swatch.style.background = hex;
+        swatch.title = hex;
+        swatch.addEventListener('click', () => {
+          customSettings.buttonColor = hex;
+          saveCustomisation();
+          applyCustomisation();
+        });
+        btnContainer.insertBefore(swatch, btnInput);
+      });
+      document.getElementById('button-theme-default').addEventListener('click', () => {
+        customSettings.buttonColor = '';
+        saveCustomisation();
+        applyCustomisation();
+      });
+      btnInput.addEventListener('input', () => {
+        customSettings.buttonColor = btnInput.value;
+        saveCustomisation();
+        applyCustomisation();
+      });
+
+      // Card corners
+      document.querySelectorAll('[data-radius]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.cardRadius = btn.dataset.radius;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+
+      // Card sizes
+      document.querySelectorAll('[data-card-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.cardSize = btn.dataset.cardSize;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+
+      // Thumbnail height slider & presets
+      const thumbSlider = document.getElementById('thumb-height-slider');
+      thumbSlider.addEventListener('input', () => {
+        customSettings.thumbHeight = Number(thumbSlider.value);
+        saveCustomisation();
+        applyCustomisation();
+      });
+      document.querySelectorAll('[data-thumb-height]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.thumbHeight = Number(btn.dataset.thumbHeight);
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+
+      // Card shadows
+      document.querySelectorAll('[data-shadow]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.cardShadow = btn.dataset.shadow;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+
+      // Card hover lift
+      document.querySelectorAll('[data-card-hover]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.cardHover = btn.dataset.cardHover;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+
+      // Animations
+      document.querySelectorAll('[data-master-anim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.masterAnim = btn.dataset.masterAnim;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+      document.querySelectorAll('[data-smooth-hover]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.smoothHover = btn.dataset.smoothHover;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+      document.querySelectorAll('[data-page-trans]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          customSettings.pageTrans = btn.dataset.pageTrans;
+          saveCustomisation();
+          applyCustomisation();
+        });
+      });
+
+      // Reset to Default
+      document.getElementById('reset-customisation-btn').addEventListener('click', () => {
+        customSettings = { ...DEFAULT_CUSTOMISATION };
+        imgInput.value = '';
+        imgStatus.textContent = 'Supports PNG, JPG, GIF, or WebP images.';
+        applyTheme('dark');
+        saveCustomisation();
+        applyCustomisation();
+      });
+    }
+
+    function syncCustomisationUI() {
+      const currentTheme = document.body.dataset.theme || 'dark';
+      document.querySelectorAll('[data-theme-pick]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themePick === currentTheme);
+      });
+      document.querySelectorAll('[data-bg-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bgMode === customSettings.bgMode);
+      });
+      document.querySelectorAll('[data-grad-id]').forEach(tile => {
+        tile.classList.toggle('active', customSettings.bgMode === 'gradient' && tile.dataset.gradId === customSettings.gradientId);
+      });
+      document.querySelectorAll('[data-gaming-id]').forEach(tile => {
+        tile.classList.toggle('active', customSettings.bgMode === 'gaming' && tile.dataset.gamingId === customSettings.gamingBgId);
+      });
+
+      document.getElementById('solid-bg-input').value = customSettings.solidColor;
+      if (customSettings.accentColor) document.getElementById('accent-color-input').value = customSettings.accentColor;
+      if (customSettings.buttonColor) document.getElementById('button-color-input').value = customSettings.buttonColor;
+
+      document.getElementById('accent-theme-default').classList.toggle('active', !customSettings.accentColor);
+      document.getElementById('button-theme-default').classList.toggle('active', !customSettings.buttonColor);
+
+      document.querySelectorAll('[data-radius]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.radius === customSettings.cardRadius);
+      });
+      document.querySelectorAll('[data-card-size]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cardSize === customSettings.cardSize);
+      });
+
+      document.getElementById('thumb-height-slider').value = customSettings.thumbHeight;
+      document.getElementById('thumb-height-value').textContent = `${customSettings.thumbHeight}px`;
+      document.querySelectorAll('[data-thumb-height]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.thumbHeight) === customSettings.thumbHeight);
+      });
+
+      document.querySelectorAll('[data-shadow]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.shadow === customSettings.cardShadow);
+      });
+      document.querySelectorAll('[data-card-hover]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cardHover === customSettings.cardHover);
+      });
+      document.querySelectorAll('[data-master-anim]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.masterAnim === customSettings.masterAnim);
+      });
+      document.querySelectorAll('[data-smooth-hover]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.smoothHover === customSettings.smoothHover);
+      });
+      document.querySelectorAll('[data-page-trans]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pageTrans === customSettings.pageTrans);
+      });
     }
 
     // Custom Collections Logic
@@ -2083,20 +3449,34 @@ function openWebsite(url) {
     const navTabs = [...document.querySelectorAll('.nav-tab')];
     const sections = {
       games: document.getElementById('section-games'),
+      wishlist: document.getElementById('section-wishlist'),
+      history: document.getElementById('section-history'),
       collections: document.getElementById('section-collections'),
       statistics: document.getElementById('section-statistics'),
-      profile: document.getElementById('section-profile')
+      profile: document.getElementById('section-profile'),
+      customise: document.getElementById('section-customise')
     };
 
     function switchSection(sectionName) {
       activeSection = sectionName;
       navTabs.forEach(tab => tab.classList.toggle('active', tab.dataset.section === sectionName));
       Object.entries(sections).forEach(([key, el]) => {
-        el.classList.toggle('hidden', key !== sectionName);
+        if (key === sectionName) {
+          el.classList.remove('hidden');
+          // Retrigger subtle page transition animation cleanly
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = '';
+        } else {
+          el.classList.add('hidden');
+        }
       });
 
+      if (sectionName === 'wishlist') renderWishlistSection();
+      if (sectionName === 'history') renderPlayHistorySection();
       if (sectionName === 'statistics') updateStatisticsSection();
       if (sectionName === 'profile') updateProfileUI();
+      if (sectionName === 'customise') syncCustomisationUI();
       if (sectionName === 'collections') {
         renderCollectionsOverview();
         if (openCollectionId) renderOpenCollection();
@@ -2111,12 +3491,50 @@ function openWebsite(url) {
       switchSection('profile');
     });
 
-    // Collections event listeners
+    // Wishlist Listeners
+    document.getElementById('wishlist-search').addEventListener('input', renderWishlistSection);
+    document.getElementById('wishlist-sort').addEventListener('change', renderWishlistSection);
+    document.getElementById('wishlist-random-btn').addEventListener('click', () => {
+      const items = [...wishlist].map(u => gameByUrl.get(u)).filter(Boolean);
+      if (!items.length) {
+        alert('Your wishlist is empty! Add some games first.');
+        return;
+      }
+      const chosen = items[Math.floor(Math.random() * items.length)];
+      launchGame(chosen);
+    });
+
+    // Calendar Navigation Listeners
+    document.getElementById('prev-month-btn').addEventListener('click', () => {
+      calendarMonth -= 1;
+      if (calendarMonth < 0) {
+        calendarMonth = 11;
+        calendarYear -= 1;
+      }
+      renderPlayHistorySection();
+    });
+
+    document.getElementById('next-month-btn').addEventListener('click', () => {
+      calendarMonth += 1;
+      if (calendarMonth > 11) {
+        calendarMonth = 0;
+        calendarYear += 1;
+      }
+      renderPlayHistorySection();
+    });
+
+    document.getElementById('today-month-btn').addEventListener('click', () => {
+      const today = new Date();
+      calendarYear = today.getFullYear();
+      calendarMonth = today.getMonth();
+      selectedHistoryDate = getLocalDateKey(today);
+      renderPlayHistorySection();
+    });
+
+    // Collections Event Listeners
     document.getElementById('create-collection-btn').addEventListener('click', () => {
       const input = document.getElementById('new-collection-name');
-      if (createCollection(input.value)) {
-        input.value = '';
-      }
+      if (createCollection(input.value)) input.value = '';
     });
 
     document.getElementById('new-collection-name').addEventListener('keydown', e => {
@@ -2149,7 +3567,7 @@ function openWebsite(url) {
 
     document.getElementById('collection-game-search').addEventListener('input', renderCollectionSearchResults);
 
-    // Modal event listeners
+    // Modal Event Listeners
     document.getElementById('close-collection-modal').addEventListener('click', closeCollectionModal);
     document.getElementById('collection-modal').addEventListener('click', e => {
       if (e.target.id === 'collection-modal') closeCollectionModal();
@@ -2222,9 +3640,13 @@ function openWebsite(url) {
 
     search.addEventListener('input', filterApps);
 
-    // Initial render
+    // Initial Render
+    initCustomisationUI();
+    applyCustomisation();
     initProfileEditor();
     updateDashboard();
+    renderWishlistSection();
+    renderPlayHistorySection();
     updateStatisticsSection();
     updateProfileUI();
     renderCollectionsOverview();

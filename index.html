@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home-Classroom</title>
+  <title>ARCADE HUB — Home-Classroom</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
@@ -289,7 +289,7 @@
     }
     .main-nav::-webkit-scrollbar { display: none; }
 
-    /* Scoped Button System (No Oversized Buttons) */
+    /* Scoped Button System */
     button, select {
       padding: 9px 14px;
       background: var(--button-bg);
@@ -557,29 +557,34 @@
     }
     .hero-side-sub { font-size: 12px; color: var(--muted); }
 
-    /* Popular Categories Showcase Grid */
+    /* Visual Category Banners Grid (Used on Home & All Games) */
     .category-banners-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
       gap: 12px;
     }
     .category-banner-card {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--panel-bg), color-mix(in srgb, var(--accent) 18%, var(--panel-bg)));
+      background: linear-gradient(135deg, var(--panel-bg), color-mix(in srgb, var(--accent) 16%, var(--panel-bg)));
       border: 1px solid var(--border);
       color: var(--text);
       text-align: left;
       cursor: pointer;
-      transition: transform var(--hover-duration), border-color var(--hover-duration), box-shadow var(--hover-duration);
+      transition: transform var(--hover-duration), border-color var(--hover-duration), box-shadow var(--hover-duration), background var(--hover-duration);
     }
-    .category-banner-card:hover, .category-banner-card.active {
+    .category-banner-card:hover {
       transform: translateY(-3px);
       border-color: var(--accent);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 14px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .category-banner-card.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 32%, var(--panel-bg)), color-mix(in srgb, var(--accent) 18%, var(--panel-bg)));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34), 0 0 16px color-mix(in srgb, var(--accent) 36%, transparent);
     }
     .category-banner-icon {
       width: 44px;
@@ -592,8 +597,12 @@
       font-size: 22px;
       flex-shrink: 0;
     }
-    .category-banner-name { font-weight: 800; font-size: 15px; display: block; }
-    .category-banner-count { font-size: 12px; color: var(--muted); }
+    .category-banner-card.active .category-banner-icon {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .category-banner-name { font-weight: 800; font-size: 14px; display: block; }
+    .category-banner-count { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
 
     /* Professional Game Grids & Cards */
     .grid {
@@ -844,7 +853,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
     }
     .filter-button {
       padding: 7px 14px;
@@ -1249,7 +1258,6 @@
       <nav class="main-nav" aria-label="Main portal navigation">
         <button type="button" class="nav-tab active" data-section="home">🏠 Home</button>
         <button type="button" class="nav-tab" data-section="games">🎮 All Games</button>
-        <button type="button" class="nav-tab" data-section="categories">🗂️ Categories</button>
         <button type="button" class="nav-tab" data-section="new">🆕 New Games</button>
         <button type="button" class="nav-tab" data-section="popular">🔥 Popular Games</button>
         <button type="button" class="nav-tab" data-section="favorites">★ Favourites <span class="pill-count" id="nav-fav-count">0</span></button>
@@ -1271,31 +1279,24 @@
       <div id="home-shelves-container"></div>
     </main>
 
-    <!-- 2. ALL GAMES CATALOG PAGE -->
+    <!-- 2. ALL GAMES CATALOG PAGE (With Visual Category Cards) -->
     <section id="section-games" class="page-section hidden" aria-label="All Games">
       <div class="section-header">
         <div>
-          <h2>🎮 All Games Library</h2>
-          <p class="section-subtitle">Browse, filter, and sort the entire game collection.</p>
+          <h2>🎮 All Games &amp; Categories</h2>
+          <p class="section-subtitle">Pick a category card below, filter by your lists, or sort the full library.</p>
         </div>
         <button type="button" id="random-game" class="primary-btn">🎲 Random Game</button>
       </div>
+
+      <!-- Visual Category Cards (Previously in Categories Tab) -->
+      <div class="category-banners-grid" id="all-games-category-banners" style="margin-bottom: 18px;"></div>
 
       <nav class="game-filters" aria-label="Game lists">
         <button type="button" class="filter-button active" id="show-all">All games</button>
         <button type="button" class="filter-button" id="show-favorites">★ Favourites <span class="pill-count" id="favorite-count">0</span></button>
         <button type="button" class="filter-button" id="show-rated">⭐ Highly Rated <span class="pill-count" id="rated-filter-count">0</span></button>
         <button type="button" class="filter-button" id="show-recent">Recently played</button>
-      </nav>
-
-      <nav class="game-filters" aria-label="Game categories" id="category-filters">
-        <button type="button" class="filter-button active" data-category="all">All categories</button>
-        <button type="button" class="filter-button" data-category="Racing">🏎️ Racing</button>
-        <button type="button" class="filter-button" data-category="Horror">👻 Horror</button>
-        <button type="button" class="filter-button" data-category="Arcade">🎮 Arcade</button>
-        <button type="button" class="filter-button" data-category="Puzzle">🧩 Puzzle</button>
-        <button type="button" class="filter-button" data-category="Multiplayer">👥 Multiplayer</button>
-        <button type="button" class="filter-button" data-category="Platformer">🕹️ Platformer</button>
       </nav>
 
       <div class="toolbar">
@@ -1321,28 +1322,15 @@
         </select>
       </div>
 
+      <div class="shelf-header">
+        <h3 class="shelf-title" id="all-games-selected-title">All Games</h3>
+        <span style="font-size:13px; color:var(--muted);" id="all-games-selected-sub"></span>
+      </div>
+
       <div class="grid" id="app-grid"></div>
     </section>
 
-    <!-- 3. CATEGORIES HUB PAGE -->
-    <section id="section-categories" class="page-section hidden" aria-label="Game Categories">
-      <div class="section-header">
-        <div>
-          <h2>🗂️ Browse by Category</h2>
-          <p class="section-subtitle">Select a genre below to explore all matching games.</p>
-        </div>
-      </div>
-
-      <div class="category-banners-grid" id="categories-hub-grid" style="margin-bottom: 24px;"></div>
-
-      <div class="shelf-header">
-        <h3 class="shelf-title" id="category-selected-title">All Categories</h3>
-        <span style="font-size:13px; color:var(--muted);" id="category-selected-sub"></span>
-      </div>
-      <div class="grid" id="category-games-grid"></div>
-    </section>
-
-    <!-- 4. NEW GAMES PAGE -->
+    <!-- 3. NEW GAMES PAGE -->
     <section id="section-new" class="page-section hidden" aria-label="New Games">
       <div class="section-header">
         <div>
@@ -1353,7 +1341,7 @@
       <div class="grid" id="new-games-grid"></div>
     </section>
 
-    <!-- 5. POPULAR GAMES PAGE -->
+    <!-- 4. POPULAR GAMES PAGE -->
     <section id="section-popular" class="page-section hidden" aria-label="Popular Games">
       <div class="section-header">
         <div>
@@ -1364,7 +1352,7 @@
       <div class="grid" id="popular-games-grid"></div>
     </section>
 
-    <!-- 6. FAVOURITES PAGE -->
+    <!-- 5. FAVOURITES PAGE -->
     <section id="section-favorites" class="page-section hidden" aria-label="Favourites">
       <div class="section-header">
         <div>
@@ -1376,7 +1364,7 @@
       <div class="grid" id="favorites-page-grid"></div>
     </section>
 
-    <!-- 7. WISHLIST PAGE -->
+    <!-- 6. WISHLIST PAGE -->
     <section id="section-wishlist" class="page-section hidden" aria-label="Game Wishlist">
       <div class="section-header">
         <div>
@@ -1401,7 +1389,7 @@
       <div class="grid" id="wishlist-grid"></div>
     </section>
 
-    <!-- 8. RATINGS & REVIEWS PAGE -->
+    <!-- 7. RATINGS & REVIEWS PAGE -->
     <section id="section-ratings" class="page-section hidden" aria-label="Ratings and Reviews">
       <div class="section-header">
         <div>
@@ -1421,7 +1409,7 @@
       </div>
     </section>
 
-    <!-- 9. PLAY HISTORY CALENDAR PAGE -->
+    <!-- 8. PLAY HISTORY CALENDAR PAGE -->
     <section id="section-history" class="page-section hidden" aria-label="Play History Calendar">
       <div class="section-header">
         <div>
@@ -1460,7 +1448,7 @@
       </div>
     </section>
 
-    <!-- 10. GAMING STATISTICS PAGE -->
+    <!-- 9. GAMING STATISTICS PAGE -->
     <section id="section-statistics" class="page-section hidden" aria-label="Gaming Statistics">
       <div class="section-header">
         <div>
@@ -1477,7 +1465,7 @@
       </div>
     </section>
 
-    <!-- 11. PLAYER PROFILE PAGE -->
+    <!-- 10. PLAYER PROFILE PAGE -->
     <section id="section-profile" class="page-section hidden" aria-label="Player Profile">
       <div class="profile-banner" id="profile-banner">
         <div class="profile-identity">
@@ -1519,7 +1507,7 @@
       <div class="stats-grid" id="profile-stats-grid"></div>
     </section>
 
-    <!-- 12. SETTINGS & CUSTOMISATION PAGE -->
+    <!-- 11. SETTINGS & CUSTOMISATION PAGE -->
     <section id="section-settings" class="page-section hidden" aria-label="Portal Settings">
       <div class="section-header">
         <div>
@@ -1656,7 +1644,7 @@
       </div>
     </section>
 
-    <!-- 13. CUSTOM COLLECTIONS PAGE -->
+    <!-- 12. CUSTOM COLLECTIONS PAGE -->
     <section id="section-collections" class="page-section hidden" aria-label="Custom Collections">
       <div id="collections-overview">
         <div class="section-header">
@@ -1957,7 +1945,6 @@
     let currentSort = 'az';
     let currentViewMode = 'grid';
     let activeSection = 'home';
-    let selectedHubCategory = 'all';
 
     // Calendar state
     const nowDate = new Date();
@@ -2726,8 +2713,12 @@
           const linkBtn = document.createElement('button');
           linkBtn.type = 'button';
           linkBtn.className = 'shelf-link-btn';
-          linkBtn.textContent = 'All Categories →';
-          linkBtn.addEventListener('click', () => switchSection('categories'));
+          linkBtn.textContent = 'Browse All Games →';
+          linkBtn.addEventListener('click', () => {
+            currentCategory = 'all';
+            currentView = 'all';
+            switchSection('games');
+          });
           head.appendChild(linkBtn);
           shelf.appendChild(head);
 
@@ -2746,8 +2737,9 @@
               </span>
             `;
             btn.addEventListener('click', () => {
-              selectedHubCategory = cat.id;
-              switchSection('categories');
+              currentCategory = cat.id;
+              currentView = 'all';
+              switchSection('games');
             });
             catGrid.appendChild(btn);
           });
@@ -2847,53 +2839,6 @@
     }
 
     // Dedicated Portal Pages Rendering
-    function renderCategoriesHubPage() {
-      const hubGrid = document.getElementById('categories-hub-grid');
-      hubGrid.innerHTML = '';
-
-      const allTile = document.createElement('button');
-      allTile.type = 'button';
-      allTile.className = 'category-banner-card' + (selectedHubCategory === 'all' ? ' active' : '');
-      allTile.innerHTML = `
-        <span class="category-banner-icon">🌐</span>
-        <span>
-          <span class="category-banner-name">All Categories</span>
-          <span class="category-banner-count">${allGames.length} games</span>
-        </span>
-      `;
-      allTile.addEventListener('click', () => { selectedHubCategory = 'all'; renderCategoriesHubPage(); });
-      hubGrid.appendChild(allTile);
-
-      CATEGORIES_META.forEach(cat => {
-        const count = allGames.filter(g => getGameCategories(g).includes(cat.id)).length;
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'category-banner-card' + (selectedHubCategory === cat.id ? ' active' : '');
-        tile.innerHTML = `
-          <span class="category-banner-icon">${cat.icon}</span>
-          <span>
-            <span class="category-banner-name">${cat.id}</span>
-            <span class="category-banner-count">${count} games • ${cat.desc}</span>
-          </span>
-        `;
-        tile.addEventListener('click', () => { selectedHubCategory = cat.id; renderCategoriesHubPage(); });
-        hubGrid.appendChild(tile);
-      });
-
-      const filtered = selectedHubCategory === 'all'
-        ? allGames
-        : allGames.filter(g => getGameCategories(g).includes(selectedHubCategory));
-
-      document.getElementById('category-selected-title').textContent = selectedHubCategory === 'all'
-        ? 'All Games'
-        : `${CATEGORIES_META.find(c => c.id === selectedHubCategory)?.icon || ''} ${selectedHubCategory} Games`;
-      document.getElementById('category-selected-sub').textContent = `${filtered.length} games available`;
-
-      const catGamesGrid = document.getElementById('category-games-grid');
-      catGamesGrid.innerHTML = '';
-      filtered.forEach(g => catGamesGrid.appendChild(buildGameCard(g)));
-    }
-
     function renderNewGamesPage() {
       const container = document.getElementById('new-games-grid');
       container.innerHTML = '';
@@ -2919,8 +2864,47 @@
       favList.forEach(g => container.appendChild(buildGameCard(g)));
     }
 
-    // All Games Filtering & Sorting
-    const categoryButtons = [...document.querySelectorAll('[data-category]')];
+    // All Games Page: Visual Category Banners + Filtering & Sorting
+    function renderAllGamesCategoryBanners() {
+      const bannersGrid = document.getElementById('all-games-category-banners');
+      bannersGrid.innerHTML = '';
+
+      const allTile = document.createElement('button');
+      allTile.type = 'button';
+      allTile.className = 'category-banner-card' + (currentCategory === 'all' ? ' active' : '');
+      allTile.innerHTML = `
+        <span class="category-banner-icon">🌐</span>
+        <span>
+          <span class="category-banner-name">All Categories</span>
+          <span class="category-banner-count">${allGames.length} games • Full library</span>
+        </span>
+      `;
+      allTile.addEventListener('click', () => {
+        currentCategory = 'all';
+        filterApps();
+      });
+      bannersGrid.appendChild(allTile);
+
+      CATEGORIES_META.forEach(cat => {
+        const count = allGames.filter(g => getGameCategories(g).includes(cat.id)).length;
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'category-banner-card' + (currentCategory === cat.id ? ' active' : '');
+        tile.innerHTML = `
+          <span class="category-banner-icon">${cat.icon}</span>
+          <span>
+            <span class="category-banner-name">${cat.id}</span>
+            <span class="category-banner-count">${count} games • ${cat.desc}</span>
+          </span>
+        `;
+        tile.addEventListener('click', () => {
+          currentCategory = cat.id;
+          filterApps();
+        });
+        bannersGrid.appendChild(tile);
+      });
+    }
+
     const sortSelect = document.getElementById('sort-select');
     const viewToggle = document.getElementById('view-toggle');
     const themeSelect = document.getElementById('theme-select');
@@ -2965,19 +2949,29 @@
     }
 
     function filterApps() {
+      renderAllGamesCategoryBanners();
       const query = search.value.trim().toLowerCase();
       clearSearchBtn.classList.toggle('hidden', query.length === 0);
       const visible = getVisibleGames().filter(g =>
         g.name.toLowerCase().includes(query) && (currentCategory === 'all' || getGameCategories(g).includes(currentCategory))
       );
       const sorted = sortGames(visible);
+
+      const catIcon = currentCategory === 'all' ? '🎮' : (CATEGORIES_META.find(c => c.id === currentCategory)?.icon || '🎮');
+      const baseTitle = currentCategory === 'all' ? 'All Games' : `${catIcon} ${currentCategory} Games`;
+      const viewSuffix = currentView === 'favorites' ? ' (Favourites)'
+        : currentView === 'rated' ? ' (Highly Rated)'
+        : currentView === 'recent' ? ' (Recently Played)'
+        : '';
+      document.getElementById('all-games-selected-title').textContent = baseTitle + viewSuffix;
+      document.getElementById('all-games-selected-sub').textContent = `${sorted.length} game${sorted.length === 1 ? '' : 's'} shown`;
+
       grid.innerHTML = '';
       if (!sorted.length) {
         grid.textContent = 'No games match your current search or filters.';
       } else {
         sorted.forEach(g => grid.appendChild(buildGameCard(g)));
       }
-      categoryButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.category === currentCategory));
       updateFilterButtons();
     }
 
@@ -3484,12 +3478,11 @@
       document.querySelectorAll('[data-shortcuts-enabled]').forEach(b => b.classList.toggle('active', b.dataset.shortcutsEnabled === customSettings.shortcutsEnabled));
     }
 
-    // Multi-Page Portal Router
+    // Multi-Page Portal Router (Categories tab removed; merged into All Games)
     const navTabs = [...document.querySelectorAll('.nav-tab[data-section]')];
     const sections = {
       home: document.getElementById('section-home'),
       games: document.getElementById('section-games'),
-      categories: document.getElementById('section-categories'),
       new: document.getElementById('section-new'),
       popular: document.getElementById('section-popular'),
       favorites: document.getElementById('section-favorites'),
@@ -3518,7 +3511,6 @@
 
       if (sectionName === 'home') renderHomePortal();
       if (sectionName === 'games') filterApps();
-      if (sectionName === 'categories') renderCategoriesHubPage();
       if (sectionName === 'new') renderNewGamesPage();
       if (sectionName === 'popular') renderPopularGamesPage();
       if (sectionName === 'favorites') renderFavoritesPage();
@@ -3537,7 +3529,6 @@
       updateProfileUI();
       if (activeSection === 'home') renderHomePortal();
       if (activeSection === 'games') filterApps();
-      if (activeSection === 'categories') renderCategoriesHubPage();
       if (activeSection === 'new') renderNewGamesPage();
       if (activeSection === 'popular') renderPopularGamesPage();
       if (activeSection === 'favorites') renderFavoritesPage();
@@ -3579,7 +3570,6 @@
     document.getElementById('show-favorites').addEventListener('click', () => { currentView = 'favorites'; filterApps(); });
     document.getElementById('show-rated').addEventListener('click', () => { currentView = 'rated'; filterApps(); });
     document.getElementById('show-recent').addEventListener('click', () => { currentView = 'recent'; filterApps(); });
-    categoryButtons.forEach(btn => btn.addEventListener('click', () => { currentCategory = btn.dataset.category; filterApps(); }));
     sortSelect.addEventListener('change', () => {
       currentSort = sortSelect.value;
       if (currentSort === 'random') randomOrderMap = new Map(allGames.map(g => [g.url, Math.random()]));

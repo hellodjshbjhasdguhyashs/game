@@ -1211,6 +1211,29 @@
       .hero-spotlight-title { font-size: 24px; }
       .hero-spotlight-emoji { font-size: 52px; }
     }
+
+    /* Shop section */
+    .shop-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); gap:18px; align-items:start; }
+    .shop-panel { background:var(--panel-bg); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .shop-panel h3 { margin:0 0 8px; font-size:17px; }
+    .shop-muted, .shop-help { color:var(--muted); font-size:13px; line-height:1.6; }
+    .shop-search-row { display:flex; gap:8px; margin:14px 0; }
+    .shop-search-row input, .shop-field input { width:100%; min-width:0; padding:11px 12px; border-radius:8px; border:1px solid var(--border); background:var(--page-bg); color:var(--text); font:inherit; }
+    .shop-field { display:flex; flex-direction:column; gap:6px; margin:12px 0; font-size:13px; font-weight:600; }
+    .shop-age-toggle { display:flex; gap:9px; align-items:center; margin:12px 0; font-size:13px; }
+    .shop-unconfirmed { color:#f59e0b; font-size:11px; letter-spacing:.04em; }
+    .shop-notice { padding:10px 12px; border:1px solid #b7791f; border-radius:9px; background:rgba(245,158,11,.09); color:var(--text); font-size:12px; line-height:1.5; margin:10px 0; }
+    .shop-cart-row { display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); }
+    .shop-cart-info { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .shop-cart-info strong { overflow-wrap:anywhere; }
+    .shop-cart-info label, .shop-cart-actions label { display:flex; gap:7px; align-items:center; color:var(--muted); font-size:12px; }
+    .shop-cart-info input, .shop-cart-actions input { width:90px; padding:6px 8px; border-radius:7px; border:1px solid var(--border); background:var(--page-bg); color:var(--text); }
+    .shop-cart-actions { display:flex; flex-direction:column; gap:10px; align-items:flex-end; flex-shrink:0; }
+    .shop-remove-btn { padding:6px 9px; font-size:11px; }
+    .shop-total-row { display:flex; justify-content:space-between; align-items:center; padding:16px 0 8px; font-size:17px; font-weight:800; }
+    #shop-checkout-btn:disabled { opacity:.45; cursor:not-allowed; }
+    @media(max-width:760px) { .shop-layout { grid-template-columns:1fr; } .shop-search-row { flex-wrap:wrap; } .shop-search-row button { flex:1; } }
+
   </style>
 </head>
 <body>
@@ -1268,6 +1291,7 @@
         <button type="button" class="nav-tab" data-section="history">📅 Play History</button>
         <button type="button" class="nav-tab" data-section="statistics">📊 Statistics</button>
         <button type="button" class="nav-tab" data-section="settings">⚙️ Settings</button>
+        <button type="button" class="nav-tab" data-section="shop">🛍️ Shop <span class="pill-count" id="nav-shop-count">0</span></button>
       </nav>
     </div>
   </header>
@@ -1694,6 +1718,46 @@
         </div>
 
         <div class="grid" id="collection-games-grid"></div>
+      </div>
+    </section>
+
+
+    <!-- SHOP -->
+    <section id="section-shop" class="page-section hidden" aria-label="Shop">
+      <div class="section-header">
+        <div>
+          <h2>🛍️ Shop</h2>
+          <p class="section-subtitle">Search for products, add them to your basket, and send an order request.</p>
+        </div>
+      </div>
+      <div class="shop-layout">
+        <div class="shop-panel">
+          <h3>Find a product</h3>
+          <p class="shop-muted">Search for any item. The online search opens Google Shopping with Inverness included in the search. Choose a suitable price and enter it below.</p>
+          <div class="shop-search-row">
+            <input id="shop-product-search" type="search" placeholder="Search for a product..." aria-label="Product search">
+            <button type="button" id="shop-online-search">🔎 Find prices in Inverness</button>
+          </div>
+          <label class="shop-age-toggle"><input type="checkbox" id="shop-age-check"> This may be legally age-restricted / needs an ID check</label>
+          <div id="shop-age-notice" class="shop-notice hidden"><strong class="shop-unconfirmed">UNCONFIRMED</strong><br>Possible age-restricted item. Its price must be entered manually and checked before the order is accepted. ID will be checked in person at pickup where legally required.</div>
+          <label class="shop-field" for="shop-base-price"><span id="shop-base-price-label">Lowest suitable price found (£)</span>
+            <input id="shop-base-price" type="number" min="0" step="0.01" placeholder="Enter base price in GBP">
+          </label>
+          <p class="shop-help" id="shop-price-help">Search Google Shopping for Inverness, choose a suitable lowest price, then enter that base price. The shop adds 30%.</p>
+          <button type="button" class="primary-btn" id="shop-add-item">＋ Add to basket</button>
+          <div class="shop-notice">Pricing: standard items have 30% added to the entered base price. Items marked as possibly age-restricted have 60% added to the manually entered base price and remain marked UNCONFIRMED until checked. This page does not verify legal eligibility or supplier stock.</div>
+        </div>
+        <div class="shop-panel">
+          <h3>🛒 Your basket</h3>
+          <div id="shop-cart-items"></div>
+          <div class="shop-total-row"><span>Estimated total</span><span id="shop-cart-total">£0.00</span></div>
+          <p class="shop-help" id="shop-price-warning"></p>
+          <label class="shop-field" for="shop-needed-date">When do you need the items?
+            <input id="shop-needed-date" type="date">
+          </label>
+          <p class="shop-muted">Pickup is at school, at a place arranged with you beforehand. Sending the email is an order request, not confirmation of stock or acceptance.</p>
+          <button type="button" class="primary-btn" id="shop-checkout-btn" disabled>✉️ Send order request</button>
+        </div>
       </div>
     </section>
 
@@ -3493,7 +3557,8 @@
       collections: document.getElementById('section-collections'),
       statistics: document.getElementById('section-statistics'),
       profile: document.getElementById('section-profile'),
-      settings: document.getElementById('section-settings')
+      settings: document.getElementById('section-settings'),
+      shop: document.getElementById('section-shop')
     };
 
     function switchSection(sectionName) {
@@ -3541,6 +3606,7 @@
 
     // Event Listeners
     navTabs.forEach(tab => tab.addEventListener('click', () => switchSection(tab.dataset.section)));
+    initShop();
     document.getElementById('brand-home-btn').addEventListener('click', () => switchSection('home'));
     document.getElementById('header-profile-btn').addEventListener('click', () => switchSection('profile'));
 
@@ -3689,6 +3755,140 @@
       else if (e.key === 'w' || e.key === 'W') { e.preventDefault(); switchSection('wishlist'); }
       else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); switchSection('home'); }
     });
+
+    // SHOP: customer product requests and basket
+    const SHOP_CART_KEY = 'arcadeHubShopCartV1';
+    let shopCart = [];
+    try { shopCart = JSON.parse(localStorage.getItem(SHOP_CART_KEY) || '[]'); } catch (_) { shopCart = []; }
+
+    const shopMoney = value => '£' + Number(value).toFixed(2);
+    const shopEsc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    function shopIsPossiblyAgeRestricted(name) {
+      return /\\b(18\\+|adult|alcohol|beer|lager|wine|vodka|whisky|whiskey|spirits|cider|tobacco|cigarette|cigar|nicotine|vape|vaping|e-liquid|firework|fireworks|lottery|scratchcard)\\b/i.test(name);
+    }
+    function shopSaveCart() {
+      localStorage.setItem(SHOP_CART_KEY, JSON.stringify(shopCart));
+      renderShopCart();
+    }
+    function renderShopCart() {
+      const list = document.getElementById('shop-cart-items');
+      const count = document.getElementById('nav-shop-count');
+      if (!list || !count) return;
+      count.textContent = shopCart.reduce((sum, item) => sum + item.qty, 0);
+      if (!shopCart.length) {
+        list.innerHTML = '<p class="shop-muted">Your basket is empty. Search for something to get started.</p>';
+      } else {
+        list.innerHTML = shopCart.map((item, index) => {
+          const priced = Number.isFinite(Number(item.basePrice)) && item.basePrice !== '';
+          const finalPrice = priced ? Number(item.basePrice) * (item.ageRestricted ? 1.6 : 1.3) : null;
+          return `<div class="shop-cart-row">
+            <div class="shop-cart-info"><strong>${shopEsc(item.name)}</strong>
+              <span>${item.ageRestricted ? '<b class="shop-unconfirmed">UNCONFIRMED · ID check at pickup</b>' : 'Standard item · 30% added to base price'}</span>
+              <label>Base price (£)
+                <input class="shop-base-edit" type="number" min="0" step="0.01" data-shop-price="${index}" value="${priced ? Number(item.basePrice).toFixed(2) : ''}" placeholder="Enter price">
+              </label>
+              <small>${priced ? 'Customer price: ' + shopMoney(finalPrice) + ' each' : 'Price required before checkout'}</small>
+            </div>
+            <div class="shop-cart-actions">
+              <label>Qty <input type="number" min="1" max="99" value="${item.qty}" data-shop-qty="${index}"></label>
+              <button type="button" class="shop-remove-btn" data-shop-remove="${index}">Remove</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      const total = shopCart.reduce((sum, item) => {
+        const base = Number(item.basePrice);
+        return item.basePrice !== '' && Number.isFinite(base) ? sum + base * (item.ageRestricted ? 1.6 : 1.3) * item.qty : sum;
+      }, 0);
+      const unpriced = shopCart.some(item => item.basePrice === '' || !Number.isFinite(Number(item.basePrice)));
+      document.getElementById('shop-cart-total').textContent = shopMoney(total);
+      document.getElementById('shop-checkout-btn').disabled = !shopCart.length || unpriced;
+      document.getElementById('shop-price-warning').textContent = unpriced ? 'Enter a base price for every item before sending your order.' : '';
+      list.querySelectorAll('[data-shop-price]').forEach(input => input.addEventListener('change', () => {
+        const idx = Number(input.dataset.shopPrice);
+        const value = input.value.trim();
+        shopCart[idx].basePrice = value === '' ? '' : Math.max(0, Number(value));
+        shopSaveCart();
+      }));
+      list.querySelectorAll('[data-shop-qty]').forEach(input => input.addEventListener('change', () => {
+        const idx = Number(input.dataset.shopQty);
+        shopCart[idx].qty = Math.min(99, Math.max(1, parseInt(input.value, 10) || 1));
+        shopSaveCart();
+      }));
+      list.querySelectorAll('[data-shop-remove]').forEach(button => button.addEventListener('click', () => {
+        shopCart.splice(Number(button.dataset.shopRemove), 1);
+        shopSaveCart();
+      }));
+    }
+
+    function updateShopSearchStatus() {
+      const name = document.getElementById('shop-product-search').value.trim();
+      const flagged = shopIsPossiblyAgeRestricted(name) || document.getElementById('shop-age-check').checked;
+      document.getElementById('shop-age-notice').classList.toggle('hidden', !flagged);
+      document.getElementById('shop-base-price-label').textContent = flagged ? 'Your manually set base price (£)' : 'Lowest suitable price found (£)';
+      document.getElementById('shop-price-help').textContent = flagged
+        ? 'This search is marked UNCONFIRMED. Check the item and set its price manually; ID will be checked in person at pickup.'
+        : 'Search Google Shopping for Inverness, choose a suitable lowest price, then enter that base price. The shop adds 30%.';
+    }
+
+    function initShop() {
+      const searchInput = document.getElementById('shop-product-search');
+      const ageToggle = document.getElementById('shop-age-check');
+      searchInput.addEventListener('input', updateShopSearchStatus);
+      ageToggle.addEventListener('change', updateShopSearchStatus);
+      document.getElementById('shop-online-search').addEventListener('click', () => {
+        const q = searchInput.value.trim();
+        if (!q) { searchInput.focus(); return; }
+        const url = 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(q + ' Inverness');
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('shop-add-item').addEventListener('click', () => {
+        const name = searchInput.value.trim();
+        const priceText = document.getElementById('shop-base-price').value.trim();
+        if (!name) { searchInput.focus(); return; }
+        if (priceText === '' || !Number.isFinite(Number(priceText)) || Number(priceText) < 0) {
+          document.getElementById('shop-price-help').textContent = 'Please enter a valid base price first.';
+          document.getElementById('shop-base-price').focus();
+          return;
+        }
+        const ageRestricted = shopIsPossiblyAgeRestricted(name) || ageToggle.checked;
+        const existing = shopCart.find(item => item.name.toLowerCase() === name.toLowerCase() && item.ageRestricted === ageRestricted);
+        if (existing) { existing.qty = Math.min(99, existing.qty + 1); existing.basePrice = Number(priceText); }
+        else shopCart.push({name, basePrice:Number(priceText), ageRestricted, qty:1});
+        searchInput.value = '';
+        document.getElementById('shop-base-price').value = '';
+        ageToggle.checked = false;
+        updateShopSearchStatus();
+        shopSaveCart();
+      });
+      document.getElementById('shop-checkout-btn').addEventListener('click', () => {
+        if (!shopCart.length || shopCart.some(item => item.basePrice === '' || !Number.isFinite(Number(item.basePrice)))) return;
+        const needed = document.getElementById('shop-needed-date').value || 'Not specified';
+        const lines = shopCart.map(item => {
+          const unit = Number(item.basePrice) * (item.ageRestricted ? 1.6 : 1.3);
+          return `- ${item.name} x${item.qty} — ${shopMoney(unit)} each — ${shopMoney(unit * item.qty)} total${item.ageRestricted ? ' — UNCONFIRMED / ID check required in person' : ''}`;
+        });
+        const total = shopCart.reduce((sum, item) => sum + Number(item.basePrice) * (item.ageRestricted ? 1.6 : 1.3) * item.qty, 0);
+        const body = [
+          'New shop order request',
+          '',
+          'Items:',
+          ...lines,
+          '',
+          'TOTAL: ' + shopMoney(total),
+          '',
+          'When needed: ' + needed,
+          'Pickup: At school, at a pre-arranged place.',
+          '',
+          'Any item marked UNCONFIRMED is subject to manual confirmation and in-person ID checks where legally required.',
+          'Please confirm availability and final details before payment.'
+        ].join('\\n');
+        const url = 'https://mail.google.com/mail/?view=cm&fs=1&to=charliekilgour0@gmail.com&su=' + encodeURIComponent('Customer') + '&body=' + encodeURIComponent(body);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+      renderShopCart();
+      updateShopSearchStatus();
+    }
 
     // Boot Portal
     applyTheme(localStorage.getItem(THEME_KEY) || 'dark');

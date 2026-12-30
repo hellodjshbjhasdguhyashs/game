@@ -3764,7 +3764,7 @@
     const shopMoney = value => '£' + Number(value).toFixed(2);
     const shopEsc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     function shopIsPossiblyAgeRestricted(name) {
-      return /\\b(18\\+|adult|alcohol|beer|lager|wine|vodka|whisky|whiskey|spirits|cider|tobacco|cigarette|cigar|nicotine|vape|vaping|e-liquid|firework|fireworks|lottery|scratchcard)\\b/i.test(name);
+      return /\b(18\\+|adult|alcohol|beer|lager|wine|vodka|whisky|whiskey|spirits|cider|tobacco|cigarette|cigar|nicotine|vape|vaping|e-liquid|firework|fireworks|lottery|scratchcard)\b/i.test(name);
     }
     function shopSaveCart() {
       localStorage.setItem(SHOP_CART_KEY, JSON.stringify(shopCart));
@@ -3882,7 +3882,7 @@
           '',
           'Any item marked UNCONFIRMED is subject to manual confirmation and in-person ID checks where legally required.',
           'Please confirm availability and final details before payment.'
-        ].join('\\n');
+        ].join('\n');
         const url = 'https://mail.google.com/mail/?view=cm&fs=1&to=charliekilgour0@gmail.com&su=' + encodeURIComponent('Customer') + '&body=' + encodeURIComponent(body);
         window.open(url, '_blank', 'noopener,noreferrer');
       });

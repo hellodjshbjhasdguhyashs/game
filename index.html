@@ -1827,7 +1827,7 @@
         "bloons-TD-3.html", "bloons-TD-4.html", "bloons-TD-5.html", "bloons-TD.html",
         "bloxorz.html", "blumgi-racers.html", "blumgi-rocket.html", "bob-the-robber-2.html",
         "bob-the-robber-5.html", "bob-the-robber.html", "bouncy-motors.html", "bow-masters.html",
-        "boxel-rebound.html"
+        "boxel-rebound.html", "nitro-car/"
       ],
       "https://hellodjshbjhasdguhyashs.github.io/pack2/": [
         "boxing-random.html", "breaking-the-bank.html", "bubble-shooter.html", "burrito-bison-launcha-libre.html", "candy-crush.html", "capybara-clicker.html",
@@ -1931,22 +1931,16 @@
     let addedIndex = 0;
     for (const [baseUrl, files] of Object.entries(repos)) {
       files.forEach(file => {
-        const cleanName = file.replace(/\.html$/i, '').replace(/[-_]/g, ' ');
+        const normalizedPath = file.replace(/\/+$/, '');
+        const cleanName = normalizedPath.split('/').pop().replace(/\.html$/i, '').replace(/[-_]/g, ' ');
+        const encodedPath = file.split('/').map(part => encodeURIComponent(part)).join('/');
         allGames.push({
           name: cleanName,
-          url: baseUrl + encodeURIComponent(file),
+          url: baseUrl + encodedPath,
           addedIndex: addedIndex++
         });
       });
     }
-
-    // Nitro Car is hosted in this repository, not in Pack 7.
-    const nitroCarUrl = new URL('nitro-car/', window.location.href).href;
-    allGames.push({
-      name: 'nitro car',
-      url: nitroCarUrl,
-      addedIndex: addedIndex++
-    });
 
     const totalLibraryCount = allGames.length;
     allGames.sort((a, b) => a.name.localeCompare(b.name));

@@ -1472,48 +1472,29 @@
       <div class="section-header">
         <div>
           <h2>🛍️ Shop</h2>
-          <p class="section-subtitle">Search for products, add them to your basket, and send an order request.</p>
+          <p class="section-subtitle">Browse available products. Prices are exactly as listed by the shop manager.</p>
         </div>
       </div>
 
-      <div class="custom-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
-        <div class="custom-card">
-          <h3>🔎 Find a product</h3>
-          <p class="section-subtitle">Search online for prices around Inverness. Product prices are entered manually for now.</p>
-          <div class="form-group">
-            <label for="shop-product-search">Product name</label>
-            <input class="text-input" id="shop-product-search" type="search" placeholder="What are you looking for?">
-          </div>
-          <label style="display:flex;align-items:center;gap:8px;margin:12px 0;font-size:13px;">
-            <input type="checkbox" id="shop-age-check"> This item may be legally age-restricted
-          </label>
-          <div id="shop-age-notice" class="feature-panel hidden" style="border-color:#d97706;">
-            <strong style="color:#f59e0b;">UNCONFIRMED</strong>
-            <p class="section-subtitle">This item needs manual confirmation. Its price must be entered by the shop owner, and ID will be checked in person where legally required.</p>
-          </div>
-          <button type="button" id="shop-online-search">Search prices in Inverness ↗</button>
-          <div class="form-group" style="margin-top:14px;">
-            <label for="shop-base-price">Base price (£)</label>
-            <input class="text-input" id="shop-base-price" type="number" min="0" step="0.01" placeholder="Enter the price">
-          </div>
-          <p class="section-subtitle" id="shop-price-help">Standard items have 30% added to the base price. Items marked UNCONFIRMED have 60% added.</p>
-          <button type="button" class="primary-btn" id="shop-add-item">＋ Add to basket</button>
-        </div>
+      <div class="form-group" style="max-width:460px;">
+        <label for="shop-product-search">Search products</label>
+        <input class="text-input" id="shop-product-search" type="search" placeholder="Search the shop...">
+      </div>
+      <p class="section-subtitle" id="shop-products-status" role="status">Loading products…</p>
+      <div class="grid" id="shop-products-grid" style="margin-bottom:24px;"></div>
 
-        <div class="custom-card">
-          <h3>🛒 Shopping basket <span class="pill-count" id="shop-cart-count">0</span></h3>
-          <div id="shop-cart-items"><p class="section-subtitle">Your basket is empty.</p></div>
-          <div style="display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-weight:800;">
-            <span>Total</span><span id="shop-cart-total">£0.00</span>
-          </div>
-          <div class="form-group">
-            <label for="shop-needed-date">When do you need the items?</label>
-            <input class="text-input" type="date" id="shop-needed-date">
-          </div>
-          <p class="section-subtitle">Pickup will be at school, at a place arranged beforehand. Sending this email is an order request, not confirmation of availability or payment.</p>
-          <p class="section-subtitle" id="shop-price-warning"></p>
-          <button type="button" class="primary-btn" id="shop-checkout-btn" disabled>✉️ Send order request</button>
+      <div class="custom-card">
+        <h3>🛒 Shopping basket <span class="pill-count" id="shop-cart-count">0</span></h3>
+        <div id="shop-cart-items"><p class="section-subtitle">Your basket is empty.</p></div>
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-weight:800;">
+          <span>Total</span><span id="shop-cart-total">£0.00</span>
         </div>
+        <div class="form-group">
+          <label for="shop-needed-date">When do you need the items?</label>
+          <input class="text-input" type="date" id="shop-needed-date">
+        </div>
+        <p class="section-subtitle">Pickup will be at school, at a place arranged beforehand. Sending this email is an order request, not confirmation of availability or payment.</p>
+        <button type="button" class="primary-btn" id="shop-checkout-btn" disabled>✉️ Send order request</button>
       </div>
     </section>
 
@@ -1826,6 +1807,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const repos = {
       "https://hellodjshbjhasdguhyashs.github.io/game/": [
@@ -3742,18 +3724,49 @@
       else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); switchSection('home'); }
     });
 
-    // SHOP: isolated basket and order-request functionality
-    const SHOP_CART_KEY = 'arcadeHubShopCartV1';
+    // SHOP: public read-only product catalogue and order-request basket
+    const SHOP_SUPABASE_URL = 'https://pmadelbdlwdcdeowymks.supabase.co';
+    const SHOP_SUPABASE_KEY = 'sb_publishable_Fw4K1mgkyQok_6BaJqzH7A_0ivLOetT';
+    const shopDb = window.supabase.createClient(SHOP_SUPABASE_URL, SHOP_SUPABASE_KEY);
+    const SHOP_CART_KEY = 'arcadeHubShopCartV2';
+    let shopProducts = [];
     let shopCart = [];
     try { shopCart = JSON.parse(localStorage.getItem(SHOP_CART_KEY) || '[]'); } catch (error) { shopCart = []; }
     const shopMoney = amount => '£' + Number(amount).toFixed(2);
-    const shopEscape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    function shopMayBeAgeRestricted(name) {
-      return /\b(18\+|adult|alcohol|beer|lager|wine|vodka|whisky|whiskey|spirits|cider|tobacco|cigarette|cigar|nicotine|vape|vaping|e-liquid|firework|fireworks|lottery|scratchcard)\b/i.test(name);
-    }
+    const shopEscape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     function saveShopCart() {
       try { localStorage.setItem(SHOP_CART_KEY, JSON.stringify(shopCart)); } catch (error) {}
       renderShopCart();
+    }
+    function renderShopProducts() {
+      const grid = document.getElementById('shop-products-grid');
+      const status = document.getElementById('shop-products-status');
+      if (!grid || !status) return;
+      const query = document.getElementById('shop-product-search').value.trim().toLowerCase();
+      const filtered = shopProducts.filter(p => [p.name,p.category,p.description].join(' ').toLowerCase().includes(query));
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        status.textContent = shopProducts.length ? 'No products match your search.' : 'There are currently no products available.';
+        return;
+      }
+      status.textContent = shopProducts.length + ' product' + (shopProducts.length === 1 ? '' : 's') + ' available.';
+      grid.innerHTML = filtered.map(p => {
+        const image = p.image_url ? '<img src="' + shopEscape(p.image_url) + '" alt="' + shopEscape(p.name) + '" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:9px;margin-bottom:10px;" onerror="this.style.display=\'none\'">' : '';
+        return '<article class="custom-card" style="min-width:0;">' + image +
+          '<h3 style="margin:0 0 6px;">' + shopEscape(p.name) + '</h3>' +
+          (p.category ? '<p class="section-subtitle">' + shopEscape(p.category) + '</p>' : '') +
+          (p.description ? '<p class="section-subtitle">' + shopEscape(p.description) + '</p>' : '') +
+          '<p style="font-size:20px;font-weight:800;margin:12px 0;">' + shopMoney(p.price) + '</p>' +
+          '<button type="button" class="primary-btn" data-shop-add="' + shopEscape(p.id) + '">＋ Add to basket</button></article>';
+      }).join('');
+      grid.querySelectorAll('[data-shop-add]').forEach(button => button.addEventListener('click', () => {
+        const product = shopProducts.find(p => p.id === button.dataset.shopAdd);
+        if (!product) return;
+        const existing = shopCart.find(item => item.productId === product.id);
+        if (existing) existing.qty = Math.min(99, existing.qty + 1);
+        else shopCart.push({productId:product.id,name:product.name,price:Number(product.price),qty:1});
+        saveShopCart();
+      }));
     }
     function renderShopCart() {
       const list = document.getElementById('shop-cart-items');
@@ -3764,18 +3777,15 @@
       if (!shopCart.length) {
         list.innerHTML = '<p class="section-subtitle">Your basket is empty.</p>';
       } else {
-        list.innerHTML = shopCart.map((item, index) => {
-          const rate = item.ageRestricted ? 1.6 : 1.3;
-          const unit = Number(item.basePrice) * rate;
-          return '<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">' +
-            '<div style="min-width:0;"><strong>' + shopEscape(item.name) + '</strong>' +
-            (item.ageRestricted ? '<p style="color:#f59e0b;font-size:11px;font-weight:800;">UNCONFIRMED · ID CHECK AT PICKUP</p>' : '') +
-            '<p class="section-subtitle">Base: ' + shopMoney(item.basePrice) + ' · Customer price: ' + shopMoney(unit) + ' each</p>' +
-            '<label style="font-size:12px;">Qty <input type="number" min="1" max="99" value="' + item.qty + '" data-shop-qty="' + index + '" style="width:60px;"></label></div>' +
-            '<div style="text-align:right;"><strong>' + shopMoney(unit * item.qty) + '</strong><br><button type="button" data-shop-remove="' + index + '" style="margin-top:8px;">Remove</button></div></div>';
-        }).join('');
+        list.innerHTML = shopCart.map((item, index) =>
+          '<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">' +
+          '<div style="min-width:0;"><strong>' + shopEscape(item.name) + '</strong>' +
+          '<p class="section-subtitle">' + shopMoney(item.price) + ' each</p>' +
+          '<label style="font-size:12px;">Qty <input type="number" min="1" max="99" value="' + item.qty + '" data-shop-qty="' + index + '" style="width:60px;"></label></div>' +
+          '<div style="text-align:right;"><strong>' + shopMoney(item.price * item.qty) + '</strong><br><button type="button" data-shop-remove="' + index + '" style="margin-top:8px;">Remove</button></div></div>'
+        ).join('');
       }
-      const total = shopCart.reduce((sum, item) => sum + Number(item.basePrice) * (item.ageRestricted ? 1.6 : 1.3) * item.qty, 0);
+      const total = shopCart.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
       document.getElementById('shop-cart-total').textContent = shopMoney(total);
       document.getElementById('shop-checkout-btn').disabled = shopCart.length === 0;
       list.querySelectorAll('[data-shop-qty]').forEach(input => input.addEventListener('change', () => {
@@ -3787,53 +3797,33 @@
         saveShopCart();
       }));
     }
-    function refreshShopAgeNotice() {
-      const name = document.getElementById('shop-product-search').value.trim();
-      const flagged = shopMayBeAgeRestricted(name) || document.getElementById('shop-age-check').checked;
-      document.getElementById('shop-age-notice').classList.toggle('hidden', !flagged);
+    async function loadShopProducts() {
+      const status = document.getElementById('shop-products-status');
+      status.textContent = 'Loading products…';
+      const { data, error } = await shopDb.from('shop_products')
+        .select('id,name,price,category,description,image_url,availability')
+        .eq('availability', 'available')
+        .order('sort_order', { ascending: true });
+      if (error) {
+        status.textContent = 'Could not load products. Please try again later.';
+        console.error('Shop products error:', error);
+        return;
+      }
+      shopProducts = data || [];
+      renderShopProducts();
     }
     function initShop() {
-      const searchInput = document.getElementById('shop-product-search');
-      const ageToggle = document.getElementById('shop-age-check');
-      searchInput.addEventListener('input', refreshShopAgeNotice);
-      ageToggle.addEventListener('change', refreshShopAgeNotice);
-      document.getElementById('shop-online-search').addEventListener('click', () => {
-        const query = searchInput.value.trim();
-        if (!query) { searchInput.focus(); return; }
-        window.open('https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(query + ' Inverness'), '_blank', 'noopener,noreferrer');
-      });
-      document.getElementById('shop-add-item').addEventListener('click', () => {
-        const name = searchInput.value.trim();
-        const priceText = document.getElementById('shop-base-price').value.trim();
-        if (!name) { searchInput.focus(); return; }
-        if (priceText === '' || !Number.isFinite(Number(priceText)) || Number(priceText) < 0) {
-          document.getElementById('shop-price-help').textContent = 'Please enter a valid base price before adding this item.';
-          document.getElementById('shop-base-price').focus();
-          return;
-        }
-        const ageRestricted = shopMayBeAgeRestricted(name) || ageToggle.checked;
-        const match = shopCart.find(item => item.name.toLowerCase() === name.toLowerCase() && item.ageRestricted === ageRestricted);
-        if (match) { match.qty = Math.min(99, match.qty + 1); match.basePrice = Number(priceText); }
-        else shopCart.push({name, basePrice:Number(priceText), ageRestricted, qty:1});
-        searchInput.value = '';
-        document.getElementById('shop-base-price').value = '';
-        ageToggle.checked = false;
-        refreshShopAgeNotice();
-        saveShopCart();
-      });
+      document.getElementById('shop-product-search').addEventListener('input', renderShopProducts);
       document.getElementById('shop-checkout-btn').addEventListener('click', () => {
         if (!shopCart.length) return;
-        const total = shopCart.reduce((sum, item) => sum + Number(item.basePrice) * (item.ageRestricted ? 1.6 : 1.3) * item.qty, 0);
-        const itemLines = shopCart.map(item => {
-          const unit = Number(item.basePrice) * (item.ageRestricted ? 1.6 : 1.3);
-          return '- ' + item.name + ' x' + item.qty + ' — ' + shopMoney(unit) + ' each — ' + shopMoney(unit * item.qty) + (item.ageRestricted ? ' — UNCONFIRMED (ID check required)' : '');
-        });
-        const body = ['New shop order request', '', 'Items:', ...itemLines, '', 'TOTAL: ' + shopMoney(total), '', 'Needed by: ' + (document.getElementById('shop-needed-date').value || 'Not specified'), 'Pickup: At school, at a pre-arranged place.', '', 'Items marked UNCONFIRMED require manual confirmation and in-person ID checks where legally required.', 'Please confirm availability and final details before payment.'].join('\n');
-        const url = 'https://mail.google.com/mail/?view=cm&fs=1&to=charliekilgour0@gmail.com&su=' + encodeURIComponent('Customer') + '&body=' + encodeURIComponent(body);
+        const total = shopCart.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
+        const itemLines = shopCart.map(item => '- ' + item.name + ' x' + item.qty + ' — ' + shopMoney(item.price) + ' each — ' + shopMoney(item.price * item.qty));
+        const body = ['New shop order request', '', 'Items:', ...itemLines, '', 'TOTAL: ' + shopMoney(total), '', 'Needed by: ' + (document.getElementById('shop-needed-date').value || 'Not specified'), 'Pickup: At school, at a pre-arranged place.', '', 'Please confirm availability and final details before payment.'].join('\n');
+        const url = 'https://mail.google.com/mail/?view=cm&fs=1&to=charliekilgour0@gmail.com&su=' + encodeURIComponent('Shop order request') + '&body=' + encodeURIComponent(body);
         window.open(url, '_blank', 'noopener,noreferrer');
       });
       renderShopCart();
-      refreshShopAgeNotice();
+      loadShopProducts();
     }
 
     // Boot Portal

@@ -1923,8 +1923,12 @@
         "super-bike-the-champion.html", "super-star-car.html",
         "superhot.html", "tanuki-sunset.html", "tap-road.html",
         "temple-run-2.html", "the-impossible-quiz-2.html",
-        "the-impossible-quiz.html", "they-are-coming.html", "Voidchat.html", "tetris.html", "Drift-Hunters.html"
+        "the-impossible-quiz.html", "they-are-coming.html", "Voidchat.html", "tetris.html"
       ]
+    };
+
+    const customLaunchUrls = {
+      "Drift-Hunters.html": "https://hellodjshbjhasdguhyashs.github.io/drift-hunters/"
     };
 
     const allGames = [];
@@ -1937,6 +1941,7 @@
         allGames.push({
           name: cleanName,
           url: baseUrl + encodedPath,
+          launchUrl: customLaunchUrls[file] || (baseUrl + encodedPath),
           addedIndex: addedIndex++
         });
       });

@@ -1923,7 +1923,7 @@
         "super-bike-the-champion.html", "super-star-car.html",
         "superhot.html", "tanuki-sunset.html", "tap-road.html",
         "temple-run-2.html", "the-impossible-quiz-2.html",
-        "the-impossible-quiz.html", "they-are-coming.html", "Voidchat.html", "nitro-car.html", "tetris.html", "Drift-Hunters.html"
+        "the-impossible-quiz.html", "they-are-coming.html", "Voidchat.html", "tetris.html", "Drift-Hunters.html"
       ]
     };
 
@@ -1932,17 +1932,21 @@
     for (const [baseUrl, files] of Object.entries(repos)) {
       files.forEach(file => {
         const cleanName = file.replace(/\.html$/i, '').replace(/[-_]/g, ' ');
-        const isNitroCar = file.toLowerCase() === 'nitro-car.html';
-        const gameUrl = baseUrl + encodeURIComponent(file);
         allGames.push({
           name: cleanName,
-          url: gameUrl,
-          launchUrl: isNitroCar ? new URL('nitro-car/', window.location.href).href : gameUrl,
-          isNitroCar,
+          url: baseUrl + encodeURIComponent(file),
           addedIndex: addedIndex++
         });
       });
     }
+
+    // Nitro Car is hosted in this repository, not in Pack 7.
+    const nitroCarUrl = new URL('nitro-car/', window.location.href).href;
+    allGames.push({
+      name: 'nitro car',
+      url: nitroCarUrl,
+      addedIndex: addedIndex++
+    });
 
     const totalLibraryCount = allGames.length;
     allGames.sort((a, b) => a.name.localeCompare(b.name));
@@ -2285,7 +2289,7 @@
       return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
     }
 
-    // Launch Game with Preserved about:blank + 3s Delay + nitro-car Exception + Theater Bar
+    // Launch Game in the about:blank player with a 3s delay and theater bar
     function getPlayCount(game) { return Number(playCounts[game.url]) || 0; }
     function savePlayCounts() { try { localStorage.setItem(PLAY_COUNTS_KEY, JSON.stringify(playCounts)); } catch (e) {} }
     function saveFavorites() { try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); } catch (e) {} }

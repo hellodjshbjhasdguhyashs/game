@@ -2328,11 +2328,6 @@
         clearInterval(checkTab);
 
         if (!gameWindow.closed) {
-          if (game.isNitroCar) {
-            gameWindow.location.href = launchUrl;
-            return;
-          }
-
           const cs = getComputedStyle(document.documentElement);
           const bg = cs.getPropertyValue('--panel-bg').trim() || '#131822';
           const text = cs.getPropertyValue('--text').trim() || '#ffffff';
@@ -2432,7 +2427,7 @@
                   <button class="player-btn" id="btn-back" title="Return to Launcher">← Back to Library</button>
                 </div>
               </header>
-              <iframe id="game-frame" src="${game.url}" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+              <iframe id="game-frame" src="${launchUrl}" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
               <script>
                 const frame = document.getElementById('game-frame');
                 document.getElementById('btn-refresh').onclick = () => { frame.src = frame.src; };

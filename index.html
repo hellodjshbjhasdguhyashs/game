@@ -1933,9 +1933,11 @@
       files.forEach(file => {
         const cleanName = file.replace(/\.html$/i, '').replace(/[-_]/g, ' ');
         const isNitroCar = file.toLowerCase() === 'nitro-car.html';
+        const gameUrl = baseUrl + encodeURIComponent(file);
         allGames.push({
           name: cleanName,
-          url: isNitroCar ? new URL('nitro-car/', window.location.href).href : baseUrl + encodeURIComponent(file),
+          url: gameUrl,
+          launchUrl: isNitroCar ? new URL('nitro-car/', window.location.href).href : gameUrl,
           isNitroCar,
           addedIndex: addedIndex++
         });
@@ -2304,9 +2306,10 @@
 
       refreshAllPortalViews();
 
+      const launchUrl = game.launchUrl || game.url;
       const gameWindow = window.open('about:blank', '_blank');
       if (!gameWindow) {
-        window.location.href = game.url;
+        window.location.href = launchUrl;
         return;
       }
 
@@ -2315,7 +2318,7 @@
         if (gameWindow.closed && !finished) {
           finished = true;
           clearInterval(checkTab);
-          window.open(game.url, '_blank');
+          window.open(launchUrl, '_blank');
         }
       }, 100);
 
@@ -2326,7 +2329,7 @@
 
         if (!gameWindow.closed) {
           if (game.isNitroCar) {
-            gameWindow.location.href = game.url;
+            gameWindow.location.href = launchUrl;
             return;
           }
 

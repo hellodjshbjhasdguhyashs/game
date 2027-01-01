@@ -3760,7 +3760,9 @@
           (p.category ? '<p class="section-subtitle">' + shopEscape(p.category) + '</p>' : '') +
           (p.description ? '<p class="section-subtitle">' + shopEscape(p.description) + '</p>' : '') +
           '<p style="font-size:20px;font-weight:800;margin:12px 0;">' + shopMoney(p.price) + '</p>' +
-          '<button type="button" class="primary-btn" data-shop-add="' + shopEscape(p.id) + '">＋ Add to basket</button></article>';
+          (p.availability === 'available'
+            ? '<button type="button" class="primary-btn" data-shop-add="' + shopEscape(p.id) + '">＋ Add to basket</button>'
+            : '<button type="button" disabled aria-disabled="true">Unavailable</button>') + '</article>';
       }).join('');
       grid.querySelectorAll('[data-shop-add]').forEach(button => button.addEventListener('click', () => {
         const product = shopProducts.find(p => p.id === button.dataset.shopAdd);
@@ -3805,7 +3807,6 @@
       status.textContent = 'Loading products…';
       const { data, error } = await shopDb.from('shop_products')
         .select('id,name,price,category,description,image_url,availability')
-        .eq('availability', 'available')
         .order('sort_order', { ascending: true });
       if (error) {
         status.textContent = 'Could not load products. Please try again later.';
